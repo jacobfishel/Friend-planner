@@ -43,3 +43,9 @@ next-env.d.ts
 # embedded preview database
 /.data
 !.env.example
+
+# supabase cli
+/supabase/.temp
+/supabase/.branches
+
+.vercel

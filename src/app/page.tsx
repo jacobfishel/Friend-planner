@@ -4,7 +4,7 @@ import { previewAs } from "@/app/actions";
 import { CoverArt } from "@/components/cover";
 import { SignIn } from "@/components/sign-in";
 import { getMe, safePath } from "@/lib/auth";
-import { isPreview } from "@/lib/config";
+import { emailSignIn, isPreview } from "@/lib/config";
 import { myGroups } from "@/lib/data";
 import { previewPeople } from "@/lib/preview-people";
 
@@ -33,7 +33,7 @@ export default async function Home({ searchParams }: PageProps<"/">) {
         {isPreview ? (
           <>
             <h2>Look around as</h2>
-            <p className="mt-2 mb-5 text-soft">These are made-up friends. Real sign-in with Google or email switches on at launch.</p>
+            <p className="mt-2 mb-5 text-soft">These are made-up friends. Real sign-in with Google switches on at launch.</p>
             <ul className="border-b border-line">
               {previewPeople.map((p) => (
                 <li key={p.id} className="rule">
@@ -50,7 +50,7 @@ export default async function Home({ searchParams }: PageProps<"/">) {
             </ul>
           </>
         ) : (
-          <SignIn next={target} />
+          <SignIn next={target} email={emailSignIn} />
         )}
       </div>
     </main>

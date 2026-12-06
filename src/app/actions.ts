@@ -5,7 +5,7 @@ import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import type { Schedule } from "@/lib/availability";
 import { PREVIEW_COOKIE, requireMe, safePath, supabase } from "@/lib/auth";
-import { isPreview, siteUrl } from "@/lib/config";
+import { emailSignIn, isPreview, siteUrl } from "@/lib/config";
 import { isUuid, type PlanTrail } from "@/lib/data";
 import { asSystem, asUser, type Query } from "@/lib/db";
 import { ZONES } from "@/lib/format";
@@ -74,6 +74,7 @@ export async function signInWithGoogle(_: Result, f: FormData): Promise<Result> 
 }
 
 export async function signInWithEmail(_: Result, f: FormData): Promise<Result> {
+  if (!emailSignIn) return { error: "Use Google to sign in." };
   const email = text(f, "email");
   const password = String(f.get("password") ?? "");
   const { auth } = await supabase();
