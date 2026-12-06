@@ -1,0 +1,25 @@
+# Trailmates
+
+Find the weekend everyone is free, then pick a trail.
+
+## Run the preview
+
+```
+npm install
+npm run dev
+```
+
+With no settings, the app runs on an embedded database with made-up friends. Delete `.data` to start over.
+
+`npm test` checks the availability math, calendar feeds, and who can see or change what.
+
+## How it works
+
+- **Availability** (`src/lib/availability.ts`): calendars, work hours and marked dates become busy times. An admin's override wins, then a person's own hours, then the group default.
+- **Calendars** (`src/lib/sync.ts`): Google's free/busy permission, or a share link from Apple, Outlook or Yahoo. Only start and end times are stored.
+- **Access rules** (`supabase/migrations`): enforced by the database. Only groupmates see busy times; site admins can manage every group but don't see calendars in groups they haven't joined.
+- **Trails** (`src/lib/trails.ts`): US Geological Survey trails and maps, plus National Park Service alerts.
+
+## Hosted settings
+
+See `.env.example`.

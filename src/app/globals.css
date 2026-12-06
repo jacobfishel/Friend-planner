@@ -1,0 +1,141 @@
+@import "tailwindcss";
+
+/* Library: walnut, lamplight, cloth bindings. Parchment: the same room by day. */
+:root {
+  color-scheme: dark;
+  --bg: #1a1310;
+  --panel: #261b15;
+  --raised: #34261c;
+  --ink: #efe3c9;
+  --soft: #bfab8a;
+  --line: #4d3a2a;
+  --ochre: #dba435;
+  --on-ochre: #21160e;
+  --link: #e5b455;
+  --alarm: #ec9272;
+  --walnut: #4a2f1f;
+  --walnut-dark: #2f1d13;
+  --heat-0: #2b1f18;
+  --heat-1: #4a3419;
+  --heat-2: #6f4d1e;
+  --heat-3: #9c6e26;
+  --heat-4: #dba435;
+}
+[data-theme="parchment"] {
+  color-scheme: light;
+  --bg: #dccba6;
+  --panel: #e9dcbd;
+  --raised: #f2e8d0;
+  --ink: #261911;
+  --soft: #5f4b36;
+  --line: #b59f78;
+  --ochre: #c98a1b;
+  --on-ochre: #21160e;
+  --link: #7a3419;
+  --alarm: #8c2a20;
+  --walnut: #6b4429;
+  --walnut-dark: #4a2d1a;
+  --heat-0: #cfbc94;
+  --heat-1: #d2b47a;
+  --heat-2: #d0a453;
+  --heat-3: #c78f2f;
+  --heat-4: #b87408;
+}
+
+@theme inline {
+  --color-*: initial;
+  --color-bg: var(--bg);
+  --color-panel: var(--panel);
+  --color-raised: var(--raised);
+  --color-ink: var(--ink);
+  --color-soft: var(--soft);
+  --color-line: var(--line);
+  --color-ochre: var(--ochre);
+  --color-on-ochre: var(--on-ochre);
+  --color-link: var(--link);
+  --color-alarm: var(--alarm);
+  --color-walnut: var(--walnut);
+  /* Cloth colors stay put in both themes. */
+  --color-paper: #efe3c9;
+  --color-print: #261911;
+  --color-bottle: #1f3d33;
+  --color-oxblood: #6e2320;
+  --font-sans: var(--font-jost), "Century Gothic", sans-serif;
+  --font-display: var(--font-caslon), "Big Caslon", Georgia, serif;
+}
+
+@layer base {
+  body {
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--font-sans);
+    font-size: 1.0625rem;
+    line-height: 1.5;
+  }
+  h1, h2, h3 {
+    font-family: var(--font-display);
+    line-height: 1.02;
+    text-wrap: balance;
+  }
+  h1 { font-size: clamp(2.5rem, 7vw, 4.25rem); font-weight: 500; letter-spacing: -0.015em; }
+  h2 { font-size: 1.9rem; font-weight: 500; }
+  h3 { font-size: 1.4rem; font-weight: 600; }
+  button, summary, label:has(input), select { cursor: pointer; }
+  :focus-visible { outline: 2px solid var(--ochre); outline-offset: 2px; }
+  ::selection { background: var(--ochre); color: var(--on-ochre); }
+}
+
+@layer components {
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem;
+    min-height: 2.75rem; padding: 0.4rem 1.15rem;
+    background: var(--ochre); color: var(--on-ochre); font-weight: 600;
+    transition: filter 120ms ease-in-out;
+  }
+  .btn:hover { filter: brightness(1.08); }
+  .btn:disabled { opacity: 0.6; cursor: default; }
+  .btn-quiet { background: transparent; color: inherit; box-shadow: inset 0 0 0 1px currentColor; font-weight: 500; }
+  .textlink { color: var(--link); text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px; }
+  .textlink:hover { text-decoration-thickness: 2px; }
+  .field {
+    width: 100%; min-height: 2.75rem; padding: 0.45rem 0.75rem;
+    background: var(--raised); color: var(--ink); border: 1px solid var(--line);
+  }
+  .field::placeholder { color: var(--soft); opacity: 1; }
+  .label { display: block; font-weight: 500; margin-bottom: 0.3rem; }
+  .rule { border-top: 1px solid var(--line); }
+  /* Segmented choices: links or radio labels */
+  .choice {
+    display: inline-flex; align-items: center; justify-content: center;
+    min-height: 2.75rem; min-width: 2.75rem; padding: 0.25rem 0.85rem;
+    border: 1px solid var(--line); margin-left: -1px;
+  }
+  .choice:first-child { margin-left: 0; }
+  .choice:hover { background: var(--raised); }
+  .choice[aria-current], .choice:has(input:checked) {
+    background: var(--ochre); color: var(--on-ochre); border-color: var(--ochre); font-weight: 600;
+  }
+  .choice:has(input[type="checkbox"]:checked) { box-shadow: inset -1px 0 0 color-mix(in srgb, var(--on-ochre) 35%, transparent); }
+  .choice:has(input:focus-visible) { outline: 2px solid var(--ochre); outline-offset: 2px; }
+  /* Walnut tambour door */
+  .tambour {
+    background: repeating-linear-gradient(90deg,
+      var(--walnut-dark) 0 2px, var(--walnut) 2px 11px, color-mix(in srgb, var(--walnut) 82%, white) 11px 12px);
+  }
+  .shelf { border-bottom: 14px solid var(--walnut); box-shadow: 0 5px 0 var(--walnut-dark); }
+  /* Every row of books gets its own plank. */
+  .books { overflow-x: clip; padding-bottom: 19px; }
+  .book { position: relative; }
+  .book::after {
+    content: ""; position: absolute; top: 100%; left: -100vw; right: -100vw; height: 14px;
+    background: var(--walnut); box-shadow: 0 5px 0 var(--walnut-dark);
+  }
+  .hatch { background-image: repeating-linear-gradient(135deg, transparent 0 4px, color-mix(in srgb, var(--ink) 30%, transparent) 4px 5px); }
+}
+
+.leaflet-container { background: #e4d8b8 !important; font-family: var(--font-sans) !important; }
+.leaflet-tile-pane { filter: sepia(0.45) saturate(0.85) contrast(0.96); }
+
+@media (prefers-reduced-motion: reduce) {
+  * { transition: none !important; scroll-behavior: auto !important; }
+}
