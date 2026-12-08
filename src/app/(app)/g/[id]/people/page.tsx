@@ -113,7 +113,7 @@ export default async function People({ params }: PageProps<"/g/[id]/people">) {
             </>
           )}
           <section className="rule flex flex-col items-start pt-3">
-            <Link href="/welcome" className="textlink inline-flex min-h-11 items-center">Start another group</Link>
+            <Link href="/welcome" className="textlink inline-flex min-h-11 items-center">Create or join another group</Link>
             {group.isMember && (
               <Form action={leaveGroup}>
                 <input type="hidden" name="group" value={id} />

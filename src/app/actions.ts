@@ -130,6 +130,17 @@ export async function createGroup(_: Result, f: FormData): Promise<Result> {
   redirect(`/g/${value}/people`);
 }
 
+/** Takes a pasted invite link, or just its code, to the page that confirms joining. */
+export async function openInvite(_: Result, f: FormData): Promise<Result> {
+  const code = text(f, "invite", 300).toLowerCase().match(/(?:^|\/join\/)([0-9a-f]{12})(?![0-9a-z])/)?.[1];
+  const { value, error } = await change(async (q) =>
+    code ? (await q<{ name: string | null }>("select app.invite_name($1) as name", [code]))[0].name : null,
+  );
+  if (error) return { error };
+  if (!value) return { error: "That invite link doesn't work. Ask your friend for a new one." };
+  redirect(`/join/${code}`);
+}
+
 export async function joinGroup(_: Result, f: FormData): Promise<Result> {
   const { value, error } = await change(async (q, me) => {
     await adoptZone(q, me, f);
