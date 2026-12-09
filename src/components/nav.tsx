@@ -5,15 +5,12 @@ import { usePathname } from "next/navigation";
 import { useEffect } from "react";
 import type { GroupSummary } from "@/lib/data";
 
-/* Solid cut-paper glyphs, drawn to match the covers. */
-const glyphs = {
-  when: "M3 6h18v4H3zM3 12h5v4H3zM10 12h4v4h-4zM16 12h5v4h-5zM3 18h5v3H3zM10 18h4v3h-4zM7 2h2v4H7zM15 2h2v4h-2z",
-  plans: "M3 4h5v15H3zM9 7h4v12H9zM14 6l4-1 4 13-4 1zM2 20h20v2H2z",
-  people: "M8 3a4 4 0 1 1 0 8 4 4 0 0 1 0-8zM17 6a3 3 0 1 1 0 6 3 3 0 0 1 0-6zM1 21a7 8 0 0 1 14 0zM17 21a9 9 0 0 0-2-6a5 6 0 0 1 8 6z",
-  trails: "M1 21 9 5v16zM10 21V5l5 9 2-4 6 11z",
-  you: "M12 2a5 5 0 1 1 0 10 5 5 0 0 1 0-10zM3 22a9 9 0 0 1 18 0z",
+const icons = {
+  when: "M7 2v2H5a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2h-2V2h-2v2H9V2zM5 9h14v10H5zm2 2v2h2v-2zm4 0v2h2v-2zm4 0v2h2v-2z",
+  plans: "M14 6l-3.8 5 2.9 3.8-1.6 1.2C9.8 13.7 7 10 7 10l-6 8h22z",
 };
 
+/** Two tabs, When and Plans, with a small link to your own page. */
 export function Nav({ groups, remembered }: { groups: GroupSummary[]; remembered?: string }) {
   const path = usePathname();
   const here = path.match(/^\/g\/([^/]+)/)?.[1];
@@ -24,41 +21,45 @@ export function Nav({ groups, remembered }: { groups: GroupSummary[]; remembered
   }, [here]);
 
   const base = `/g/${current}`;
-  const items = [
-    ...(current
-      ? [
-          { href: base, label: "When", icon: glyphs.when, on: path === base },
-          { href: `${base}/plans`, label: "Plans", icon: glyphs.plans, on: path.startsWith(`${base}/plans`) },
-          { href: `${base}/people`, label: "People", icon: glyphs.people, on: path.startsWith(`${base}/people`) },
-        ]
-      : []),
-    { href: "/trails", label: "Trails", icon: glyphs.trails, on: path.startsWith("/trails") },
-    { href: "/me", label: "You", icon: glyphs.you, on: path === "/me" },
-  ];
+  const items = current
+    ? [
+        { href: base, label: "When", icon: icons.when, on: path === base },
+        { href: `${base}/plans`, label: "Plans", icon: icons.plans, on: path.startsWith(`${base}/plans`) },
+      ]
+    : [];
 
   return (
-    <header>
-      <div className="tambour box-content h-3 pt-[env(safe-area-inset-top)] md:h-5" />
-      <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-8 px-4 py-3 md:px-8">
-        <Link href="/" className="font-display text-2xl font-semibold">Trailmates</Link>
-        <nav
-          aria-label="Main"
-          className="fixed inset-x-0 bottom-0 z-30 flex border-t-4 border-walnut bg-panel pb-[env(safe-area-inset-bottom)] md:static md:ml-auto md:border-0 md:bg-transparent md:p-0"
+    <header className="pt-[env(safe-area-inset-top)]">
+      <div className="mx-auto flex max-w-5xl flex-wrap items-center gap-x-4 gap-y-3 py-3 pr-14 pl-4 md:pl-8">
+        <Link href="/" className="flex items-center gap-2 font-display text-xl font-medium">
+          <svg viewBox="0 0 24 24" className="size-6 fill-forest" aria-hidden="true"><path d={icons.plans} /></svg>
+          Trailmates
+        </Link>
+        {items.length > 0 && (
+          <nav aria-label="Main" className="order-last flex w-full rounded-full bg-raised p-1 sm:order-none sm:ml-auto sm:w-auto">
+            {items.map((item) => (
+              <Link
+                key={item.label}
+                href={item.href}
+                aria-current={item.on ? "page" : undefined}
+                className={`flex min-h-10 flex-1 items-center justify-center gap-1.5 rounded-full px-4 text-[0.9375rem] transition-colors duration-300 ${
+                  item.on ? "bg-panel font-semibold text-ink shadow-sm" : "text-soft hover:text-ink"
+                }`}
+              >
+                <svg viewBox="0 0 24 24" className="size-4 fill-current" aria-hidden="true"><path d={item.icon} /></svg>
+                {item.label}
+              </Link>
+            ))}
+          </nav>
+        )}
+        <Link
+          href="/me"
+          aria-label="You"
+          aria-current={path === "/me" ? "page" : undefined}
+          className={`ml-auto grid size-11 shrink-0 place-items-center rounded-full sm:ml-0 ${items.length ? "" : "sm:ml-auto"} ${path === "/me" ? "bg-accent text-on-accent" : "bg-raised text-soft hover:text-ink"}`}
         >
-          {items.map((item) => (
-            <Link
-              key={item.label}
-              href={item.href}
-              aria-current={item.on ? "page" : undefined}
-              className={`flex min-h-14 flex-1 flex-col items-center justify-center text-sm md:min-h-11 md:flex-none md:px-4 md:text-lg ${
-                item.on ? "font-semibold text-link md:shadow-[inset_0_-4px_0_var(--ochre)]" : "text-soft hover:text-ink"
-              }`}
-            >
-              <svg viewBox="0 0 24 24" className="size-5 fill-current md:hidden" aria-hidden="true"><path d={item.icon} /></svg>
-              {item.label}
-            </Link>
-          ))}
-        </nav>
+          <svg viewBox="0 0 24 24" className="size-5 fill-current" aria-hidden="true"><path d="M12 3a4.5 4.5 0 1 1 0 9 4.5 4.5 0 0 1 0-9zM4 21a8 8 0 0 1 16 0z" /></svg>
+        </Link>
       </div>
     </header>
   );

@@ -18,7 +18,7 @@ export function ScheduleFields({ value, defaultLabel }: { value: Schedule | null
       <div className="space-y-1">
         {modes.map(([id, label]) => (
           <label key={id} className="flex min-h-9 items-center gap-3">
-            <input type="radio" name="mode" value={id} checked={mode === id} onChange={() => setMode(id)} className="size-4 accent-ochre" />
+            <input type="radio" name="mode" value={id} checked={mode === id} onChange={() => setMode(id)} className="size-4 accent-accent" />
             {label}
           </label>
         ))}

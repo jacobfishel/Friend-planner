@@ -68,7 +68,7 @@ export default async function Trails({ searchParams }: PageProps<"/trails">) {
           {shown.map((r) => (
             <li key={r.slug}>
               <Link href={`/trails/${r.slug}`} prefetch={false} className="group block">
-                <CoverArt motif={r.motif} seed={r.slug} className="aspect-[4/5] w-full" />
+                <CoverArt motif={r.motif} seed={r.slug} width={600} className="aspect-[4/5] w-full rounded-2xl" />
                 <h3 className="mt-3 group-hover:text-link">{r.name}</h3>
                 <p className="leading-snug text-soft">{r.region}</p>
                 <p className="leading-snug">{r.miles} miles, {r.nights} {r.nights === "1" ? "night" : "nights"}</p>

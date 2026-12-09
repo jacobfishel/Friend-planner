@@ -22,14 +22,15 @@ export default async function Home({ searchParams }: PageProps<"/">) {
 
   return (
     <main className="grid min-h-dvh content-start sm:content-stretch sm:grid-cols-[1.35fr_1fr]">
-      <div className="relative flex flex-col-reverse overflow-hidden sm:block bg-oxblood text-paper">
-        <CoverArt motif="peaks" seed="trail" className="aspect-[3/2] w-full sm:absolute sm:inset-x-0 sm:bottom-0 sm:aspect-auto sm:h-[80%]" />
-        <div className="relative px-6 pt-6 md:px-12 md:pt-12">
-          <h1 className="md:!text-8xl">Trailmates</h1>
-          <p className="mt-2 max-w-xs text-lg leading-snug md:mt-4 md:max-w-sm md:text-2xl">Find the weekend everyone is free, then pick a trail.</p>
+      <div className="relative flex min-h-[22rem] flex-col justify-end overflow-hidden bg-forest text-white sm:min-h-0">
+        <CoverArt motif="calm" seed="home" width={1800} className="absolute inset-0 size-full" />
+        <div className="absolute inset-0 bg-gradient-to-t from-[#1f2a24]/80 via-[#1f2a24]/30 to-transparent" />
+        <div className="rise relative px-6 pb-8 md:px-12 md:pb-14">
+          <h1 className="text-5xl md:text-7xl">Trailmates</h1>
+          <p className="mt-3 max-w-sm text-lg leading-snug text-white/90 md:text-xl">Find the weekend everyone is free, then pick a trail.</p>
         </div>
       </div>
-      <div className="flex flex-col justify-center border-t-[14px] border-walnut px-6 py-10 sm:border-t-0 sm:border-l-[14px] lg:px-12">
+      <div className="flex flex-col justify-center px-6 py-10 lg:px-12">
         {problem && <p role="alert" className="mb-4 text-alarm">Sign-in didn&apos;t finish. Try again.</p>}
         {isPreview ? (
           <>

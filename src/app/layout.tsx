@@ -1,36 +1,29 @@
 import type { Metadata, Viewport } from "next";
-import { Jost, Libre_Caslon_Condensed } from "next/font/google";
+import { Figtree, Fraunces } from "next/font/google";
 import { cookies } from "next/headers";
-import Link from "next/link";
+import { VersionMenu } from "@/components/version-menu";
 import { ServiceWorker } from "@/components/client";
-import { current } from "@/lib/versions";
 import "./globals.css";
 
-const jost = Jost({ subsets: ["latin"], variable: "--font-jost" });
-const caslon = Libre_Caslon_Condensed({ subsets: ["latin"], variable: "--font-caslon", adjustFontFallback: false });
+const figtree = Figtree({ subsets: ["latin"], variable: "--font-figtree" });
+const fraunces = Fraunces({ subsets: ["latin"], variable: "--font-fraunces", axes: ["SOFT", "opsz"] });
 
 export const metadata: Metadata = {
   title: { default: "Trailmates", template: "%s · Trailmates" },
   description: "Find the weekend everyone is free, then pick a trail.",
-  appleWebApp: { capable: true, title: "Trailmates", statusBarStyle: "black-translucent" },
+  appleWebApp: { capable: true, title: "Trailmates", statusBarStyle: "default" },
   icons: { icon: "/icons/icon-192.png", apple: "/icons/apple-touch-icon.png" },
 };
 
-export const viewport: Viewport = { themeColor: "#1a1310", viewportFit: "cover" };
+export const viewport: Viewport = { themeColor: "#f6f3ec", viewportFit: "cover" };
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
-  const theme = (await cookies()).get("theme")?.value === "parchment" ? "parchment" : "library";
+  const theme = (await cookies()).get("theme")?.value === "dusk" ? "dusk" : "day";
   return (
-    <html lang="en" data-theme={theme} className={`${jost.variable} ${caslon.variable}`} suppressHydrationWarning>
+    <html lang="en" data-theme={theme} className={`${figtree.variable} ${fraunces.variable}`} suppressHydrationWarning>
       <body>
         {children}
-        <Link
-          href="/versions"
-          aria-label={`Version ${current.number}. See all versions`}
-          className="fixed top-[env(safe-area-inset-top)] right-0 z-40 bg-ochre px-2.5 py-1 text-sm font-semibold text-on-ochre hover:underline"
-        >
-          v{current.number}
-        </Link>
+        <VersionMenu />
         <ServiceWorker />
       </body>
     </html>

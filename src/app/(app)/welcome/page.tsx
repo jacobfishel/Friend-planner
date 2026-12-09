@@ -9,7 +9,7 @@ export default function Welcome() {
     <>
       <h1 className="mt-4">Create or join a group</h1>
       <div className="mt-10 grid gap-6 md:grid-cols-2">
-        <section className="border-t-8 border-ochre bg-panel p-6 md:p-8">
+        <section className="card p-6 md:p-8">
           <h2>Join a group</h2>
           <p className="mt-2 mb-6 text-soft">Paste the invite link a friend sent you.</p>
           <Form action={openInvite} className="space-y-4">
@@ -18,7 +18,7 @@ export default function Welcome() {
             <Submit>Find group</Submit>
           </Form>
         </section>
-        <section className="border-t-8 border-ochre bg-panel p-6 md:p-8">
+        <section className="card p-6 md:p-8">
           <h2>Create a group</h2>
           <p className="mt-2 mb-6 text-soft">You&apos;ll get a link to send your friends.</p>
           <Form action={createGroup} className="space-y-4">

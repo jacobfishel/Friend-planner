@@ -115,7 +115,7 @@ export function ThemeToggle() {
       className="textlink min-h-11"
       onClick={() => {
         const root = document.documentElement;
-        const next = root.dataset.theme === "parchment" ? "library" : "parchment";
+        const next = root.dataset.theme === "dusk" ? "day" : "dusk";
         root.dataset.theme = next;
         document.cookie = `theme=${next};path=/;max-age=31536000;samesite=lax`;
       }}

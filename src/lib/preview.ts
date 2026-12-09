@@ -50,7 +50,7 @@ async function seed(db: PGlite) {
     return rows[0].id;
   };
   const crew = await addGroup("Weekend Crew", [jacob, maren, theo, priya, wes]);
-  await addGroup("Book Club", [priya, maren]);
+  await addGroup("Climbing Night", [priya, maren]);
 
   const busy: Record<string, [DateTime, number, number][]> = {
     [jacob]: [
@@ -104,7 +104,7 @@ async function seed(db: PGlite) {
       await db.query("insert into app.packing_items (plan_id, label, claimed_by) values ($1, $2, $3)", [rows[0].id, label, who]);
   };
   await addPlan("hangout", "Gear night", today.plus({ days: 8 }), 0, {
-    time: "19:00", place: "Maren's garage",
+    time: "19:00", place: "Dario's garage",
     answers: [[jacob, "in"], [maren, "in"], [priya, "maybe"]],
   });
   await addPlan("trip", "Winter beach miles", friday.plus({ days: 70 }), 3, {

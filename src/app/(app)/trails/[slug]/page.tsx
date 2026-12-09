@@ -49,15 +49,15 @@ export default async function Trail({ params }: PageProps<"/trails/[slug]">) {
   ];
   return (
     <article>
-      <div className="grid bg-paper text-print md:grid-cols-[1fr_1.4fr]">
+      <div className="card grid overflow-hidden md:grid-cols-[1fr_1.4fr]">
         <CoverArt motif={route.motif} seed={route.slug} className="h-56 w-full md:h-full md:max-h-[28rem]" />
         <div className="p-6 md:p-10">
           <h1>{route.name}</h1>
           <p className="mt-2 text-xl">{route.region}</p>
           <p className="mt-5 max-w-lg text-lg">{route.about}</p>
           <div className="mt-6 flex flex-wrap items-center gap-x-6 gap-y-3">
-            {group && <Link href={`/g/${group.id}/plans/new?kind=trip&trail=${route.slug}`} className="btn !bg-oxblood !text-paper">Plan a trip here</Link>}
-            <a href={route.link} className="inline-flex min-h-11 items-center text-oxblood underline underline-offset-4">Official info and permits</a>
+            {group && <Link href={`/g/${group.id}/plans/new?kind=trip&trail=${route.slug}`} className="btn">Plan a trip here</Link>}
+            <a href={route.link} className="inline-flex min-h-11 items-center text-link underline underline-offset-4">Official info and permits</a>
           </div>
         </div>
       </div>

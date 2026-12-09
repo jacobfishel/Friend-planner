@@ -87,7 +87,7 @@ export default async function You({ searchParams }: PageProps<"/me">) {
                 <label className="block"><span className="label">Name</span>
                   <input name="label" maxLength={60} defaultValue="Apple Calendar" className="field" /></label>
                 <label className="flex items-start gap-3">
-                  <input type="checkbox" name="allday" className="mt-1.5 size-4 accent-ochre" />
+                  <input type="checkbox" name="allday" className="mt-1.5 size-4 accent-accent" />
                   <span>Treat all-day events as busy. Leave this off if the calendar has birthdays or holidays.</span>
                 </label>
                 <Submit>Add calendar</Submit>
@@ -123,7 +123,7 @@ export default async function You({ searchParams }: PageProps<"/me">) {
             <div className="flex flex-wrap gap-x-6">
               {[["away", "Away, can't make plans"], ["off_work", "Off work, free for plans"]].map(([value, label], i) => (
                 <label key={value} className="flex min-h-9 items-center gap-3">
-                  <input type="radio" name="kind" value={value} defaultChecked={i === 0} className="size-4 accent-ochre" />{label}
+                  <input type="radio" name="kind" value={value} defaultChecked={i === 0} className="size-4 accent-accent" />{label}
                 </label>
               ))}
             </div>

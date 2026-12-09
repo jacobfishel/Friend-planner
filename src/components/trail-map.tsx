@@ -19,10 +19,10 @@ export function TrailMap({ lat, lng, line, label }: { lat: number; lng: number; 
         attribution: "Map: U.S. Geological Survey",
       }).addTo(map);
       if (line) {
-        const layer = L.geoJSON(line, { style: { color: "#8c1f1a", weight: 4, opacity: 0.9 } }).addTo(map);
+        const layer = L.geoJSON(line, { style: { color: "#2f5d46", weight: 4, opacity: 0.9 } }).addTo(map);
         map.fitBounds(layer.getBounds(), { padding: [24, 24] });
       } else {
-        L.circleMarker([lat, lng], { radius: 9, color: "#261911", weight: 2, fillColor: "#b4532a", fillOpacity: 1 }).addTo(map);
+        L.circleMarker([lat, lng], { radius: 9, color: "#ffffff", weight: 3, fillColor: "#b85a1c", fillOpacity: 1 }).addTo(map);
       }
     });
     return () => {

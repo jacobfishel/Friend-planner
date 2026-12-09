@@ -8,7 +8,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
   return (
     <>
       <Nav groups={await myGroups()} remembered={(await cookies()).get("group")?.value} />
-      <main className="mx-auto max-w-6xl px-4 pt-2 pb-28 md:px-8 md:pb-20">{children}</main>
+      <main className="mx-auto max-w-5xl px-4 pt-2 pb-20 md:px-8">{children}</main>
     </>
   );
 }

@@ -9,11 +9,25 @@ export type Version = {
   title: string;
   changes: string[];
   commit?: string;
+  /** A live copy of this version, once hosting keeps one (for example a Vercel deployment link). */
+  url?: string;
 };
 
 export const REPO = "https://github.com/jacobfishel/Friend-planner";
 
 export const versions: Version[] = [
+  {
+    number: 5,
+    date: "2026-12-08",
+    title: "A calmer, outdoors look",
+    changes: [
+      "New forest-and-stone colors, softer fonts, rounded cards and landscape photos throughout.",
+      "Just two tabs, When and Plans. Your own page is the round button in the top corner.",
+      "When is now a simple month calendar: green days are when everyone is free. Tap a day to plan it.",
+      "Plans show as cards with a picture, the name and when it is.",
+      "The version tag in the corner opens a dropdown to go back to an earlier version. For now that opens its code; once hosting keeps each version, it will open that version itself.",
+    ],
+  },
   {
     number: 4,
     date: "2026-12-08",
@@ -48,3 +62,6 @@ export const versions: Version[] = [
 ];
 
 export const current = versions[0];
+
+/** Where "go back to this version" leads: a live copy if there is one, otherwise its code. */
+export const versionHref = (v: Version) => v.url ?? (v.commit ? `${REPO}/tree/${v.commit}` : undefined);

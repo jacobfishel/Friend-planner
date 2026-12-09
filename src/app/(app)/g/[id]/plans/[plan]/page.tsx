@@ -55,7 +55,7 @@ export default async function PlanPage({ params }: PageProps<"/g/[id]/plans/[pla
 
   return (
     <article>
-      <div className="grid bg-paper text-print md:grid-cols-[1fr_1.4fr]">
+      <div className="card grid overflow-hidden md:grid-cols-[1fr_1.4fr]">
         <CoverArt motif={plan.kind === "hangout" ? "evening" : (route?.motif ?? "peaks")} seed={trail?.slug ?? plan.id} className="h-56 w-full md:h-80" />
         <div className="p-6 md:p-10">
           <h1>{plan.title}</h1>
@@ -67,7 +67,7 @@ export default async function PlanPage({ params }: PageProps<"/g/[id]/plans/[pla
           {plan.place && <p className="text-lg">{plan.place}</p>}
           {trail && (
             <p className="mt-3 text-lg">
-              {trailHref ? <Link href={trailHref} className="text-oxblood underline underline-offset-4">{trail.name}</Link> : trail.name}
+              {trailHref ? <Link href={trailHref} className="text-link underline underline-offset-4">{trail.name}</Link> : trail.name}
               {route && `, about ${route.miles} miles`}
             </p>
           )}

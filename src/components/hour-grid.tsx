@@ -74,7 +74,7 @@ export function HourGrid({ days, people, groupId, hourNow }: {
 
       <section
         aria-live="polite"
-        className="sticky bottom-[calc(4rem+env(safe-area-inset-bottom))] z-10 flex items-center gap-3 self-start border-t-4 border-ochre bg-panel p-3 md:bottom-4 lg:static lg:block lg:border-t-8 lg:p-5"
+        className="sticky bottom-[calc(4rem+env(safe-area-inset-bottom))] z-10 flex items-center gap-3 self-start border-t-4 border-accent bg-panel p-3 md:bottom-4 lg:static lg:block lg:border-t-8 lg:p-5"
       >
         <div className="min-w-0 flex-1">
           <h2 className="!text-xl lg:!text-3xl">
