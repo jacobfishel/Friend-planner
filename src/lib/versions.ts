@@ -26,6 +26,7 @@ export const versions: Version[] = [
       "On a phone, the install button says Add to home screen and explains how on iPhone.",
       "Small iPhones no longer scroll sideways on the You and People pages.",
     ],
+    commit: "bd98c896a20c719ced9a54ef163e551f0510e483",
   },
   {
     number: 5,
