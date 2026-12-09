@@ -22,6 +22,7 @@ export const versions: Version[] = [
       "A Download to desktop button on the first screen and the You page installs Trailmates as an app.",
       "The version number sits in the top right corner and opens this list.",
     ],
+    commit: "bcf60b06192933c55bf479a11392a8965b7acc10",
   },
   {
     number: 3,
