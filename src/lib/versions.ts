@@ -27,6 +27,7 @@ export const versions: Version[] = [
       "Plans show as cards with a picture, the name and when it is.",
       "The version tag in the corner opens a dropdown to go back to an earlier version. For now that opens its code; once hosting keeps each version, it will open that version itself.",
     ],
+    commit: "06e39fb3eeab5bf51a909a55879b8054887b6fb6",
   },
   {
     number: 4,
