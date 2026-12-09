@@ -26,6 +26,7 @@ export const versions: Version[] = [
       "Calendars are checked again every 5 minutes while someone is looking, instead of every 30.",
       "Apple and Outlook calendars count all-day events unless you turn that off.",
     ],
+    commit: "3587a5bff8f67b2721e6652d0041f3c942bcf53f",
   },
   {
     number: 6,
