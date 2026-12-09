@@ -17,6 +17,17 @@ export const REPO = "https://github.com/jacobfishel/Friend-planner";
 
 export const versions: Version[] = [
   {
+    number: 7,
+    date: "2026-12-09",
+    title: "All-day plans count",
+    changes: [
+      "All-day events you put on your calendar now count as busy, even though Google marks them free.",
+      "Holidays, birthdays and invites you declined don't count.",
+      "Calendars are checked again every 5 minutes while someone is looking, instead of every 30.",
+      "Apple and Outlook calendars count all-day events unless you turn that off.",
+    ],
+  },
+  {
     number: 6,
     date: "2026-12-08",
     title: "Privacy page, and a simpler start",

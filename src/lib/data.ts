@@ -43,7 +43,7 @@ export type Group = {
   isAdmin: boolean;
 };
 
-const STALE_MS = 30 * 60_000;
+const STALE_MS = 5 * 60_000;
 
 export const getGroup = cache(async (id: string): Promise<Group> => {
   const me = await requireMe();

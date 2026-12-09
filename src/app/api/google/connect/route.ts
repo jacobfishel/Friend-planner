@@ -3,6 +3,7 @@ import { cookies } from "next/headers";
 import { NextResponse } from "next/server";
 import { requireMe } from "@/lib/auth";
 import { googleReady, siteUrl } from "@/lib/config";
+import { GOOGLE_SCOPE } from "@/lib/google";
 
 export async function GET() {
   await requireMe();
@@ -16,8 +17,8 @@ export async function GET() {
     client_id: process.env.GOOGLE_CLIENT_ID!,
     redirect_uri: `${siteUrl()}/api/google/callback`,
     response_type: "code",
-    // Free/busy only. This scope can't read event details or change anything.
-    scope: "https://www.googleapis.com/auth/calendar.freebusy",
+    // Read-only. Only event times and status are ever requested; see lib/google.ts.
+    scope: GOOGLE_SCOPE,
     access_type: "offline",
     prompt: "consent",
     state,

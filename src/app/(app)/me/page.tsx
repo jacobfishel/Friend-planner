@@ -60,9 +60,11 @@ export default async function You({ searchParams }: PageProps<"/me">) {
           </ul>
           <div className="rule flex flex-wrap items-center gap-3 pt-5">
             {googleReady ? (
-              // A plain link: this leaves the app for Google's permission screen.
-               
-              <a href="/api/google/connect" className="btn">Connect Google Calendar</a>
+              <>
+                {/* A plain link: this leaves the app for Google's permission screen. */}
+                <a href="/api/google/connect" className="btn">Connect Google Calendar</a>
+                <p className="basis-full text-sm text-soft">Google will say Trailmates can see your events. It only reads when they start and end.</p>
+              </>
             ) : (
               <>
                 <button type="button" disabled className="btn">Connect Google Calendar</button>
@@ -87,8 +89,8 @@ export default async function You({ searchParams }: PageProps<"/me">) {
                 <label className="block"><span className="label">Name</span>
                   <input name="label" maxLength={60} defaultValue="Apple Calendar" className="field" /></label>
                 <label className="flex items-start gap-3">
-                  <input type="checkbox" name="allday" className="mt-1.5 size-4 accent-accent" />
-                  <span>Treat all-day events as busy. Leave this off if the calendar has birthdays or holidays.</span>
+                  <input type="checkbox" name="allday" defaultChecked className="mt-1.5 size-4 accent-accent" />
+                  <span>Count all-day events as busy. Turn this off if this calendar includes holidays or birthdays.</span>
                 </label>
                 <Submit>Add calendar</Submit>
               </Form>

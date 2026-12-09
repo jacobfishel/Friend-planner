@@ -3,6 +3,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import { requireMe } from "@/lib/auth";
 import { siteUrl } from "@/lib/config";
 import { asSystem } from "@/lib/db";
+import { GOOGLE_SCOPE } from "@/lib/google";
 import { encrypt } from "@/lib/secrets";
 import { syncOne } from "@/lib/sync";
 
@@ -28,7 +29,7 @@ export async function GET(request: NextRequest) {
     }),
   });
   const token = response.ok ? await response.json() : null;
-  if (!token?.refresh_token || !String(token.scope).includes("calendar.freebusy")) return done("failed");
+  if (!token?.refresh_token || !String(token.scope).split(" ").includes(GOOGLE_SCOPE)) return done("failed");
 
   const [row] = await asSystem((q) =>
     q<{ id: string }>(

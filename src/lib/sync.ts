@@ -1,7 +1,8 @@
 import "server-only";
 import type { Interval } from "./availability";
 import { asSystem } from "./db";
-import { busyFromIcs, feedUrl, mergeIntervals } from "./ics";
+import { COUNTED_TYPES, EVENT_FIELDS, busyFromGoogle, type GoogleEvent } from "./google";
+import { busyFromIcs, feedUrl } from "./ics";
 import { decrypt } from "./secrets";
 
 const DAY = 86_400_000;
@@ -20,7 +21,7 @@ type Connection = {
   timezone: string;
 };
 
-async function googleBusy(refreshToken: string, from: Date, to: Date): Promise<Interval[]> {
+async function googleBusy(refreshToken: string, from: Date, to: Date, zone: string): Promise<Interval[]> {
   const tokenResponse = await fetch("https://oauth2.googleapis.com/token", {
     method: "POST",
     body: new URLSearchParams({
@@ -36,26 +37,31 @@ async function googleBusy(refreshToken: string, from: Date, to: Date): Promise<I
   if (!tokenResponse.ok) throw new SyncProblem("Google didn't respond. We'll try again later.");
   const { access_token } = await tokenResponse.json();
 
-  // Google limits how long a range one request may cover, so ask in two halves.
-  const middle = new Date((from.getTime() + to.getTime()) / 2);
-  const halves = await Promise.all(
-    [[from, middle], [middle, to]].map(async ([timeMin, timeMax]) => {
-      const response = await fetch("https://www.googleapis.com/calendar/v3/freeBusy", {
-        method: "POST",
-        headers: { Authorization: `Bearer ${access_token}`, "Content-Type": "application/json" },
-        body: JSON.stringify({ timeMin, timeMax, items: [{ id: "primary" }] }),
-        signal: AbortSignal.timeout(10_000),
-      });
-      if (!response.ok) throw new SyncProblem("Google didn't share busy times. We'll try again later.");
-      const calendar = (await response.json()).calendars?.primary;
-      if (!calendar || calendar.errors) throw new SyncProblem("Google couldn't read this calendar.");
-      return (calendar.busy as { start: string; end: string }[]).map((b) => ({
-        start: Date.parse(b.start),
-        end: Date.parse(b.end),
-      }));
-    }),
-  );
-  return mergeIntervals(halves.flat());
+  const events: GoogleEvent[] = [];
+  let page: string | undefined;
+  for (let n = 0; n < 10; n++) {
+    const query = new URLSearchParams({
+      timeMin: from.toISOString(),
+      timeMax: to.toISOString(),
+      singleEvents: "true",
+      maxResults: "2500",
+      fields: EVENT_FIELDS,
+    });
+    for (const type of COUNTED_TYPES) query.append("eventTypes", type);
+    if (page) query.set("pageToken", page);
+    const response = await fetch(`https://www.googleapis.com/calendar/v3/calendars/primary/events?${query}`, {
+      headers: { Authorization: `Bearer ${access_token}` },
+      signal: AbortSignal.timeout(10_000),
+    });
+    if (response.status === 401 || response.status === 403)
+      throw new SyncProblem("Google didn't share your events. Remove this calendar and connect it again.");
+    if (!response.ok) throw new SyncProblem("Google didn't share your events. We'll try again later.");
+    const body = (await response.json()) as { items?: GoogleEvent[]; nextPageToken?: string };
+    events.push(...(body.items ?? []));
+    page = body.nextPageToken;
+    if (!page) break;
+  }
+  return busyFromGoogle(events, { from, to, zone });
 }
 
 async function fetchFeed(address: string): Promise<string> {
@@ -93,7 +99,7 @@ async function syncConnection(c: Connection): Promise<string | null> {
     const secret = decrypt(c.secret);
     const busy =
       c.provider === "google"
-        ? await googleBusy(secret, from, to)
+        ? await googleBusy(secret, from, to, c.timezone)
         : busyFromIcs(await fetchFeed(secret), {
             from, to, zone: c.timezone, countAllDay: c.count_all_day,
           });

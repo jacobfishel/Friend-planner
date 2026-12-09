@@ -19,7 +19,8 @@ export default function Privacy() {
       <h2>Your calendar</h2>
       <ul>
         <li>Connecting a calendar is optional, and access is read-only. Trailmates can&apos;t add, change or delete anything.</li>
-        <li>From Google Calendar, we ask only for the times you&apos;re busy. We save the start and end times.</li>
+        <li>From Google Calendar, we read only your own calendar, not holiday or other calendars you subscribe to. For each event we ask Google for just its start and end, whether it shows as busy, its type (so birthdays can be skipped) and whether you declined it. Titles, places, descriptions and guest lists are never requested.</li>
+        <li>We save only the times you&apos;re busy, as start and end times.</li>
         <li>If you add an Apple or Outlook share link, we read that calendar and save only the busy times. Titles, places and guests are not saved.</li>
         <li>The key or link that lets us check your calendar is stored encrypted.</li>
       </ul>
@@ -53,7 +54,7 @@ export default function Privacy() {
       <h2>Cookies</h2>
       <p>Cookies keep you signed in and remember your last group and your light or dark setting. None of them track you.</p>
 
-      <p className="mt-10 text-soft">Last updated December 8, 2026. <Link href="/" className="textlink">Back to Trailmates</Link></p>
+      <p className="mt-10 text-soft">Last updated December 9, 2026. <Link href="/" className="textlink">Back to Trailmates</Link></p>
     </main>
   );
 }

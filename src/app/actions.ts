@@ -211,7 +211,7 @@ export async function refreshCalendars(groupId: string) {
   if (!isUuid(groupId)) return;
   const [row] = await asUser(me.id, (q) => q<{ ok: boolean }>("select app.is_member($1) as ok", [groupId]));
   if (!row.ok) return;
-  await syncGroup(groupId, 30);
+  await syncGroup(groupId, 5);
   refresh();
 }
 
