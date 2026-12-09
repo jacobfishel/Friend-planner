@@ -1,0 +1,49 @@
+/**
+ * Every published version of Trailmates, newest first.
+ * Add an entry with each change. Fill in `commit` once it's committed, so the
+ * history page can link to the code as it was.
+ */
+export type Version = {
+  number: number;
+  date: string;
+  title: string;
+  changes: string[];
+  commit?: string;
+};
+
+export const REPO = "https://github.com/jacobfishel/Friend-planner";
+
+export const versions: Version[] = [
+  {
+    number: 4,
+    date: "2026-12-08",
+    title: "Download to desktop, and version history",
+    changes: [
+      "A Download to desktop button on the first screen and the You page installs Trailmates as an app.",
+      "The version number sits in the top right corner and opens this list.",
+    ],
+  },
+  {
+    number: 3,
+    date: "2026-12-07",
+    title: "Join a group from the first screen",
+    changes: ["The welcome page now takes a pasted invite link or code, as well as creating a group."],
+    commit: "56132f5c6efe3e9994c4834b3ab2e9f79405f44e",
+  },
+  {
+    number: 2,
+    date: "2026-12-06",
+    title: "Ready for hosting",
+    changes: ["Sign-in with Google only, and settings for hosting on Vercel."],
+    commit: "68a2cf78f30dc01f315eac27a8f541d8482b9b95",
+  },
+  {
+    number: 1,
+    date: "2026-12-06",
+    title: "First version",
+    changes: ["Group availability, trip planning and a shelf of US trails."],
+    commit: "76040ef910ade4874ff6ac830b450221d13236ab",
+  },
+];
+
+export const current = versions[0];

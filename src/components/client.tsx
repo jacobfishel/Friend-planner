@@ -1,6 +1,6 @@
 "use client";
 
-import { createContext, useActionState, useContext, useEffect, useRef, useState, useTransition } from "react";
+import { createContext, useActionState, useContext, useEffect, useRef, useState, useSyncExternalStore, useTransition } from "react";
 import { refreshCalendars, type Result } from "@/app/actions";
 import { ZONES } from "@/lib/format";
 
@@ -135,6 +135,68 @@ export function CalendarRefresh({ groupId }: { groupId: string }) {
     start(() => refreshCalendars(groupId));
   }, [groupId]);
   return pending ? <p role="status" className="text-soft">Checking calendars…</p> : null;
+}
+
+type InstallEvent = Event & { prompt: () => Promise<void>; userChoice: Promise<{ outcome: "accepted" | "dismissed" }> };
+
+// Chrome and Edge can fire this before React has hydrated, so it's caught as soon as this file loads.
+let installEvent: InstallEvent | null = null;
+let appInstalled = false;
+const installListeners = new Set<() => void>();
+if (typeof window !== "undefined") {
+  window.addEventListener("beforeinstallprompt", (event) => {
+    event.preventDefault();
+    installEvent = event as InstallEvent;
+    installListeners.forEach((fn) => fn());
+  });
+  window.addEventListener("appinstalled", () => {
+    installEvent = null;
+    appInstalled = true;
+    installListeners.forEach((fn) => fn());
+  });
+}
+
+function installHint() {
+  const ua = navigator.userAgent;
+  if (/iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1))
+    return "In Safari, tap the Share button, then Add to Home Screen.";
+  if (/Safari/.test(ua) && !/Chrome|Chromium|Edg|Firefox/.test(ua))
+    return "In Safari, choose File, then Add to Dock.";
+  if (/Firefox/.test(ua)) return "Firefox can't install apps. Open Trailmates in Chrome or Edge to download it.";
+  return "Open your browser's menu and choose Install Trailmates (in Chrome it's under Cast, save and share).";
+}
+
+/** Installs Trailmates as an app on this computer or phone, or says how where the browser won't do it for us. */
+export function InstallButton({ className = "btn btn-quiet" }: { className?: string }) {
+  // Hidden on the server, and inside the installed app itself.
+  const hidden = useSyncExternalStore(
+    (fn) => {
+      installListeners.add(fn);
+      return () => void installListeners.delete(fn);
+    },
+    () => appInstalled || matchMedia("(display-mode: standalone)").matches || (navigator as { standalone?: boolean }).standalone === true,
+    () => true,
+  );
+  const [hint, setHint] = useState<string | null>(null);
+  if (hidden) return null;
+  return (
+    <div>
+      <button
+        type="button"
+        className={className}
+        onClick={async () => {
+          if (!installEvent) return setHint(installHint());
+          const event = installEvent;
+          // A prompt can only be shown once; after that the button gives the browser-menu hint.
+          installEvent = null;
+          await event.prompt();
+        }}
+      >
+        Download to desktop
+      </button>
+      {hint && <p role="status" className="mt-2 max-w-sm text-soft">{hint}</p>}
+    </div>
+  );
 }
 
 export function ServiceWorker() {

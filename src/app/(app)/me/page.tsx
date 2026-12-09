@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { addDayMark, addFeed, removeCalendar, removeDayMark, setMyHours, signOut, updateProfile } from "@/app/actions";
-import { ConfirmSubmit, Form, Submit, ThemeToggle } from "@/components/client";
+import { ConfirmSubmit, Form, InstallButton, Submit, ThemeToggle } from "@/components/client";
 import { ScheduleFields } from "@/components/schedule-fields";
 import { requireMe } from "@/lib/auth";
 import { googleReady, isPreview } from "@/lib/config";
@@ -148,6 +148,7 @@ export default async function You({ searchParams }: PageProps<"/me">) {
           </Form>
           <div className="rule mt-8 flex flex-col items-start pt-3">
             <ThemeToggle />
+            <InstallButton className="textlink min-h-11" />
             {me.is_global_admin && <Link href="/admin" className="textlink inline-flex min-h-11 items-center">Manage all groups and people</Link>}
             <form action={signOut}><button className="textlink min-h-11">{isPreview ? "Switch person" : "Sign out"}</button></form>
           </div>

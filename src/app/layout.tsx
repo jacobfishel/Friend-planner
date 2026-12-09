@@ -1,7 +1,9 @@
 import type { Metadata, Viewport } from "next";
 import { Jost, Libre_Caslon_Condensed } from "next/font/google";
 import { cookies } from "next/headers";
+import Link from "next/link";
 import { ServiceWorker } from "@/components/client";
+import { current } from "@/lib/versions";
 import "./globals.css";
 
 const jost = Jost({ subsets: ["latin"], variable: "--font-jost" });
@@ -22,6 +24,13 @@ export default async function RootLayout({ children }: { children: React.ReactNo
     <html lang="en" data-theme={theme} className={`${jost.variable} ${caslon.variable}`} suppressHydrationWarning>
       <body>
         {children}
+        <Link
+          href="/versions"
+          aria-label={`Version ${current.number}. See all versions`}
+          className="fixed top-[env(safe-area-inset-top)] right-0 z-40 bg-ochre px-2.5 py-1 text-sm font-semibold text-on-ochre hover:underline"
+        >
+          v{current.number}
+        </Link>
         <ServiceWorker />
       </body>
     </html>

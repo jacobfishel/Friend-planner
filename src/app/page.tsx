@@ -1,6 +1,7 @@
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { previewAs } from "@/app/actions";
+import { InstallButton } from "@/components/client";
 import { CoverArt } from "@/components/cover";
 import { SignIn } from "@/components/sign-in";
 import { getMe, safePath } from "@/lib/auth";
@@ -52,6 +53,9 @@ export default async function Home({ searchParams }: PageProps<"/">) {
         ) : (
           <SignIn next={target} email={emailSignIn} />
         )}
+        <div className="mt-8">
+          <InstallButton />
+        </div>
       </div>
     </main>
   );
