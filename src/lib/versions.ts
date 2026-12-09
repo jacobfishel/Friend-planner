@@ -17,6 +17,17 @@ export const REPO = "https://github.com/jacobfishel/Friend-planner";
 
 export const versions: Version[] = [
   {
+    number: 6,
+    date: "2026-12-08",
+    title: "Privacy page, and a simpler start",
+    changes: [
+      "A privacy page, linked from the first screen, says what Trailmates keeps and who sees it.",
+      "Starting out asks one thing at a time: create a group, or tap Join a group to paste an invite link.",
+      "On a phone, the install button says Add to home screen and explains how on iPhone.",
+      "Small iPhones no longer scroll sideways on the You and People pages.",
+    ],
+  },
+  {
     number: 5,
     date: "2026-12-08",
     title: "A calmer, outdoors look",

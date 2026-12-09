@@ -52,7 +52,7 @@ export default async function People({ params }: PageProps<"/g/[id]/people">) {
       {!group.isMember && (
         <p className="mt-4 max-w-xl text-soft">You&apos;re managing this group as site admin. Calendars stay private to its members.</p>
       )}
-      <div className="mt-10 grid items-start gap-14 lg:grid-cols-[1fr_22rem]">
+      <div className="mt-10 grid grid-cols-1 items-start gap-14 lg:grid-cols-[1fr_22rem]">
         <section>
           <h2 className="mb-3">People</h2>
           <ul className="border-b border-line">

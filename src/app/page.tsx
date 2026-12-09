@@ -1,4 +1,5 @@
 import { cookies } from "next/headers";
+import Link from "next/link";
 import { redirect } from "next/navigation";
 import { previewAs } from "@/app/actions";
 import { InstallButton } from "@/components/client";
@@ -57,6 +58,7 @@ export default async function Home({ searchParams }: PageProps<"/">) {
         <div className="mt-8">
           <InstallButton />
         </div>
+        <Link href="/privacy" className="textlink mt-4 inline-flex min-h-11 items-center self-start text-sm">Privacy</Link>
       </div>
     </main>
   );

@@ -25,16 +25,16 @@ export function ScheduleFields({ value, defaultLabel }: { value: Schedule | null
       </div>
       {mode === "hours" && (
         <div className="flex flex-wrap items-end gap-4">
-          <fieldset className="flex">
+          <fieldset className="flex w-full max-w-xs min-w-0 gap-1">
             <legend className="sr-only">Work days</legend>
             {DAYS.map(([short, long], i) => (
-              <label key={long} className="choice !min-w-10 !px-0">
+              <label key={long} className="choice relative !m-0 !min-w-0 flex-1 !px-0">
                 <input type="checkbox" name="days" value={i + 1} defaultChecked={shown.days.includes(i + 1)} className="sr-only" aria-label={long} />
                 {short}
               </label>
             ))}
           </fieldset>
-          <div className="flex items-center gap-2">
+          <div className="flex min-w-0 items-center gap-2">
             <input type="time" name="start" defaultValue={shown.start} aria-label="Work starts" className="field" required />
             <span>to</span>
             <input type="time" name="end" defaultValue={shown.end} aria-label="Work ends" className="field" required />

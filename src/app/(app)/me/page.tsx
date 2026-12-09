@@ -40,7 +40,7 @@ export default async function You({ searchParams }: PageProps<"/me">) {
           Connect a calendar and set your work hours, then <Link className="textlink" href={`/g/${joined}`}>see when everyone is free</Link>.
         </p>
       )}
-      <div className="mt-10 grid items-start gap-x-16 gap-y-14 lg:grid-cols-2">
+      <div className="mt-10 grid grid-cols-1 items-start gap-x-16 gap-y-14 lg:grid-cols-2">
         <section>
           <h2>Calendars</h2>
           <p className="mt-2 text-soft">

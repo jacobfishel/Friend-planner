@@ -159,7 +159,7 @@ if (typeof window !== "undefined") {
 function installHint() {
   const ua = navigator.userAgent;
   if (/iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1))
-    return "In Safari, tap the Share button, then Add to Home Screen.";
+    return "In Safari, tap Share, then Add to Home Screen. If you don't see Share, tap the three dots first. You'll sign in once more when you open it.";
   if (/Safari/.test(ua) && !/Chrome|Chromium|Edg|Firefox/.test(ua))
     return "In Safari, choose File, then Add to Dock.";
   if (/Firefox/.test(ua)) return "Firefox can't install apps. Open Trailmates in Chrome or Edge to download it.";
@@ -179,6 +179,7 @@ export function InstallButton({ className = "btn btn-quiet" }: { className?: str
   );
   const [hint, setHint] = useState<string | null>(null);
   if (hidden) return null;
+  const phone = /iPhone|iPod|Android/.test(navigator.userAgent);
   return (
     <div>
       <button
@@ -192,7 +193,7 @@ export function InstallButton({ className = "btn btn-quiet" }: { className?: str
           await event.prompt();
         }}
       >
-        Download to desktop
+        {phone ? "Add to home screen" : "Download to desktop"}
       </button>
       {hint && <p role="status" className="mt-2 max-w-sm text-soft">{hint}</p>}
     </div>
