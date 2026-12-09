@@ -20,6 +20,8 @@ With no settings, the app runs on an embedded database with made-up friends. Del
 - **Access rules** (`supabase/migrations`): enforced by the database. Only groupmates see busy times; site admins can manage every group but don't see calendars in groups they haven't joined.
 - **Trails** (`src/lib/trails.ts`): US Geological Survey trails and maps, plus National Park Service alerts.
 
-## Hosted settings
+## Hosting
 
-See `.env.example`.
+Live at https://trailmates-theta.vercel.app. Every push to `main` deploys there automatically.
+
+Settings are listed in `.env.example`.
