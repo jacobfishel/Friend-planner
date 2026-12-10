@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 
 type Spot = { x: number; y: number };
@@ -171,31 +171,53 @@ function somewhereElse(from: DOMRect, w: number, h: number): Spot {
   return best;
 }
 
-/** A cartoon fist with the middle finger up and "Cheese" written along it. */
+/** A glossy yellow emoji-style fist with the middle finger up, and "Cheese" written small along it. */
 function CheeseHand() {
-  const skin = "#ffd9bd", light = "#ffe9da", edge = "#b97f5c";
-  const line = { stroke: edge, strokeWidth: 2.2, strokeLinejoin: "round" as const, strokeLinecap: "round" as const };
+  const id = useId().replace(/:/g, "");
+  const shade = "rgb(196 112 0 / .35)";
   return (
     <svg viewBox="0 0 100 150" className="size-full overflow-visible">
-      {/* the middle finger, tucked behind the fist at its base */}
-      <rect x="40" y="8" width="21" height="96" rx="10.5" fill={skin} {...line} />
-      <ellipse cx="50.5" cy="19" rx="6" ry="7" fill={light} stroke={edge} strokeWidth="1.2" />
-      {/* the fist */}
-      <rect x="16" y="78" width="70" height="62" rx="26" fill={skin} {...line} />
-      {/* folded fingers: index, ring and pinky */}
-      <rect x="17" y="66" width="23" height="34" rx="11.5" fill={skin} {...line} />
-      <rect x="61" y="68" width="21" height="32" rx="10.5" fill={skin} {...line} />
-      <rect x="78" y="78" width="14" height="26" rx="7" fill={skin} {...line} />
-      <rect x="41.2" y="75" width="18.6" height="8" fill={skin} />
-      <path d="M23 84 q5.5 3 11 0 M66 85 q5 3 10 0" fill="none" {...line} strokeWidth="1.5" />
-      {/* thumb wrapped across the front */}
-      <path d="M15 108 Q15 96 28 98 L52 103 Q61 106 58 114 Q55 120 45 119 L25 117 Q15 116 15 108 Z" fill={skin} {...line} />
-      <rect x="47" y="104.5" width="9" height="10" rx="4.5" fill={light} stroke={edge} strokeWidth="1.1" />
-      {/* the word, small and centered along the finger */}
+      <defs>
+        <linearGradient id={`${id}-fist`} x1="0" y1="0" x2=".35" y2="1">
+          <stop offset="0" stopColor="#ffd84f" />
+          <stop offset=".6" stopColor="#fdbd2c" />
+          <stop offset="1" stopColor="#f0a01a" />
+        </linearGradient>
+        <linearGradient id={`${id}-finger`} x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0" stopColor="#f6ac1f" />
+          <stop offset=".45" stopColor="#ffd44a" />
+          <stop offset="1" stopColor="#f2a31c" />
+        </linearGradient>
+        <radialGradient id={`${id}-glow`} cx=".55" cy=".45" r=".5">
+          <stop offset="0" stopColor="#ffe68a" stopOpacity=".9" />
+          <stop offset="1" stopColor="#ffe68a" stopOpacity="0" />
+        </radialGradient>
+      </defs>
+
+      {/* the middle finger */}
+      <rect x="40" y="4" width="20.5" height="72" rx="10.25" fill={`url(#${id}-finger)`} />
+
+      {/* fist, thumb and wrist as one soft shape */}
+      <path
+        d="M40 62 C36 53 24 53 22 61 C20.5 66 20.5 71 21.5 74 C12 72 7.5 81 10 93 C12 104 19 111 26 116 L24 139 Q51 146 78 139 L76 116 C84 108 88.5 96 87.5 80 C87 70 84.5 63.5 78.5 60.5 C74.5 57 68 57.5 65 61 C63.5 57.5 61.5 57 60.5 58 L60.5 64 L40 64 Z"
+        fill={`url(#${id}-fist)`}
+      />
+      <ellipse cx="54" cy="94" rx="26" ry="30" fill={`url(#${id}-glow)`} />
+
+      {/* soft creases where the folded fingers and thumb meet */}
+      <path d="M40 63 C40 72 40.5 80 42 86" fill="none" stroke={shade} strokeWidth="1.6" strokeLinecap="round" />
+      <path d="M60.5 63 C61 70 64 76 66 80" fill="none" stroke={shade} strokeWidth="1.4" strokeLinecap="round" />
+      <path d="M21.5 74 C25 80 28 92 33 100" fill="none" stroke={shade} strokeWidth="1.6" strokeLinecap="round" />
+      <path d="M26 116 Q51 122 76 116" fill="none" stroke="rgb(196 112 0 / .25)" strokeWidth="1.4" strokeLinecap="round" />
+      {/* a little shine on the knuckles and fingertip */}
+      <ellipse cx="29" cy="60" rx="4" ry="2.4" fill="#fff3c4" opacity=".55" />
+      <ellipse cx="47" cy="12" rx="2.6" ry="4.5" fill="#fff3c4" opacity=".5" />
+
+      {/* the word, small and centered on the finger */}
       <text
-        x="50.5" y="45" transform="rotate(-90 50.5 45)"
+        x="50.25" y="34" transform="rotate(-90 50.25 34)"
         textAnchor="middle" dominantBaseline="central"
-        fontSize="10" fontWeight="700" fill="#9a3b22" style={{ letterSpacing: "0.06em" }}
+        fontSize="9" fontWeight="700" fill="#9a5200" style={{ letterSpacing: "0.06em" }}
       >
         Cheese
       </text>
