@@ -101,63 +101,104 @@ function useLiveRefresh() {
   }, [router]);
 }
 
-/** On a phone, swipe left from When to get to Plans, and right to come back. */
+/**
+ * A swipe that's in flight between the two tabs: set when the old page slides
+ * off, read by the next page so it slides in from the other side.
+ */
+let arriving: { from: 1 | -1; at: number } | null = null;
+
+const GLIDE = "transform 280ms cubic-bezier(.2,.8,.2,1)";
+
+/**
+ * On a phone, swipe left from When to get to Plans, and right to come back.
+ * The page tracks the finger one to one, then glides the rest of the way off
+ * while the next tab, already loaded, glides in from the other edge.
+ */
 function useSwipeTabs(base: string | null, path: string) {
   const router = useRouter();
   useEffect(() => {
     if (!base) return;
     const onPlans = path !== base;
-    router.prefetch(onPlans ? base : `${base}/plans`);
+    const next = onPlans ? base : `${base}/plans`;
+    // Load the other tab fully ahead of time, so the swap needs no network.
+    router.prefetch(next, { kind: "full" });
     const main = document.querySelector("main");
-    let start: { x: number; y: number } | null = null;
-    let sideways = false;
+    if (!main) return;
+    const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const toward = onPlans ? 1 : -1; // the direction the finger moves to go to the other tab
+    let start: { x: number; y: number; t: number } | null = null;
+    let axis: "x" | "y" | null = null;
+    let dx = 0, frame = 0, last = { x: 0, t: 0 }, speed = 0;
 
-    const reset = () => {
-      if (!main) return;
-      main.style.transition = "transform 300ms cubic-bezier(.22,1,.36,1), opacity 300ms";
-      main.style.transform = "";
-      main.style.opacity = "";
+    const paint = (x: number, glide = false) => {
+      main.style.transition = glide ? GLIDE : "none";
+      main.style.transform = x ? `translate3d(${x}px,0,0)` : "";
     };
+
+    // The new page arrives: slide it in from the edge the old one left by.
+    if (arriving && Date.now() - arriving.at < 3000) {
+      const from = arriving.from;
+      arriving = null;
+      paint(from * innerWidth);
+      void main.offsetWidth; // commit the start position before gliding
+      paint(0, true);
+    }
+    main.style.willChange = "transform";
+
     const down = (e: TouchEvent) => {
       const target = e.target as HTMLElement;
       start = e.touches.length === 1 && !target.closest("input, textarea, select, .leaflet-container, [data-noswipe]")
-        ? { x: e.touches[0].clientX, y: e.touches[0].clientY }
+        ? { x: e.touches[0].clientX, y: e.touches[0].clientY, t: e.timeStamp }
         : null;
-      sideways = false;
+      axis = null;
+      dx = speed = 0;
+      if (start) last = { x: start.x, t: e.timeStamp };
     };
     const move = (e: TouchEvent) => {
-      if (!start || !main) return;
-      const dx = e.touches[0].clientX - start.x, dy = e.touches[0].clientY - start.y;
-      if (!sideways && Math.abs(dx) > 12 && Math.abs(dx) > Math.abs(dy) * 1.5) sideways = true;
-      if (!sideways) return;
-      // Only follow the finger toward the other tab, with a little give the wrong way.
-      const toward = onPlans ? dx > 0 : dx < 0;
-      const shift = toward ? dx * 0.45 : dx * 0.12;
-      main.style.transition = "none";
-      main.style.transform = `translateX(${shift}px)`;
-      main.style.opacity = String(1 - Math.min(0.4, Math.abs(shift) / 400));
-    };
-    const up = (e: TouchEvent) => {
       if (!start) return;
-      const dx = e.changedTouches[0].clientX - start.x;
-      const go = sideways && Math.abs(dx) > 70 && (onPlans ? dx > 0 : dx < 0);
-      start = null;
-      reset();
-      if (!go) return;
-      document.documentElement.dataset.slide = onPlans ? "right" : "left";
-      router.push(onPlans ? base : `${base}/plans`);
-      setTimeout(() => delete document.documentElement.dataset.slide, 700);
+      const x = e.touches[0].clientX;
+      const ddx = x - start.x, ddy = e.touches[0].clientY - start.y;
+      if (!axis && Math.hypot(ddx, ddy) > 8) axis = Math.abs(ddx) > Math.abs(ddy) ? "x" : "y";
+      if (axis !== "x") return;
+      e.preventDefault(); // a sideways swipe never scrolls the page as well
+      const dt = e.timeStamp - last.t;
+      if (dt > 0) speed = 0.7 * ((x - last.x) / dt) + 0.3 * speed;
+      last = { x, t: e.timeStamp };
+      // One to one toward the other tab; a soft, resisting pull the wrong way.
+      dx = Math.sign(ddx) === toward ? ddx : toward * -1 * Math.min(60, Math.abs(ddx) * 0.25);
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(() => paint(dx));
     };
+    const up = () => {
+      if (!start) return;
+      start = null;
+      cancelAnimationFrame(frame);
+      if (axis !== "x") return;
+      // Go if dragged a quarter of the way, or flicked.
+      const go = dx * toward > innerWidth * 0.25 || (dx * toward > 20 && speed * toward > 0.35);
+      if (!go) return paint(0, true);
+      if (still) return void router.push(next);
+      paint(toward * innerWidth, true);
+      arriving = { from: (toward * -1) as 1 | -1, at: Date.now() };
+      router.push(next);
+    };
+    const cancel = () => {
+      start = null;
+      cancelAnimationFrame(frame);
+      paint(0, true);
+    };
+
     document.addEventListener("touchstart", down, { passive: true });
-    document.addEventListener("touchmove", move, { passive: true });
+    document.addEventListener("touchmove", move, { passive: false });
     document.addEventListener("touchend", up);
-    document.addEventListener("touchcancel", reset);
+    document.addEventListener("touchcancel", cancel);
     return () => {
       document.removeEventListener("touchstart", down);
       document.removeEventListener("touchmove", move);
       document.removeEventListener("touchend", up);
-      document.removeEventListener("touchcancel", reset);
-      reset();
+      document.removeEventListener("touchcancel", cancel);
+      cancelAnimationFrame(frame);
+      main.style.willChange = "";
     };
   }, [base, path, router]);
 }

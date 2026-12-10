@@ -17,6 +17,17 @@ export const REPO = "https://github.com/jacobfishel/Friend-planner";
 
 export const versions: Version[] = [
   {
+    number: 9,
+    date: "2026-12-09",
+    title: "Smooth swiping",
+    changes: [
+      "Swiping between When and Plans on a phone follows your finger exactly, then glides the page off and the other tab in from the side.",
+      "A quick flick is enough to switch; a short or slow drag springs back.",
+      "The other tab is loaded ahead of time, so there is no blank wait after a swipe.",
+      "Sideways swipes no longer scroll the page up and down at the same time.",
+    ],
+  },
+  {
     number: 8,
     date: "2026-12-09",
     title: "Two months at a glance",

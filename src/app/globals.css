@@ -83,6 +83,8 @@
 
 @layer base {
   body {
+    /* The page slides sideways between tabs without making the screen scroll sideways. */
+    overflow-x: clip;
     background-color: var(--bg);
     /* Faint washi paper grain. */
     background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .45 0 0 0 0 .38 0 0 0 0 .3 0 0 0 .07 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
@@ -161,10 +163,6 @@
 @keyframes drop { from { opacity: 0; transform: translateY(-6px) scaleY(.96); } }
 
 /* Swiping between When and Plans on a phone. */
-[data-slide="left"] main > * { animation: slide-left 420ms cubic-bezier(.22,1,.36,1) both; }
-[data-slide="right"] main > * { animation: slide-right 420ms cubic-bezier(.22,1,.36,1) both; }
-@keyframes slide-left { from { opacity: 0; transform: translateX(48px); } }
-@keyframes slide-right { from { opacity: 0; transform: translateX(-48px); } }
 
 /* The cat that guards the button. */
 .tumble { animation: tumble 700ms cubic-bezier(.2,.9,.3,1) both; }
