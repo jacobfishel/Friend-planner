@@ -19,9 +19,13 @@ export const versions: Version[] = [
   {
     number: 9,
     date: "2026-12-09",
-    title: "Smooth swiping",
+    title: "Smooth swiping, and Krillion",
     changes: [
-      "Swiping between When and Plans on a phone follows your finger exactly, then glides the page off and the other tab in from the side.",
+      "A new Krillion tab: a trivia fishing game. Pick a question and answer it; the rarer your answer, the deeper the lure sinks, through the sunlight, twilight and midnight zones down to the trench.",
+      "Twitch the reel to get the fish interested until one bites, then wind it in. When the fish fights, let go or the line snaps.",
+      "Fifteen fish from common to mythic, down to a 0.1% chance. Deeper casts make rare fish likelier, and rarer fish glow, shimmer and sparkle.",
+      "Catches earn coins that stay with your account. Everyone in the group can see each other's coins and rarest catch on the leaderboard.",
+      "Swiping between tabs on a phone follows your finger exactly, then glides the page off and the other tab in from the side.",
       "A quick flick is enough to switch; a short or slow drag springs back.",
       "The other tab is loaded ahead of time, so there is no blank wait after a swipe.",
       "Sideways swipes no longer scroll the page up and down at the same time.",

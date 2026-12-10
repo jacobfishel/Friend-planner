@@ -25,3 +25,5 @@ With no settings, the app runs on an embedded database with made-up friends. Del
 Live at https://trailmates-theta.vercel.app. Every push to `main` deploys there automatically.
 
 Settings are listed in `.env.example`.
+
+Database changes live in `supabase/migrations`. Run each new file once in the Supabase SQL editor, in order, before the code that needs it goes live. Krillion needs `20261210000000_krillion.sql`; until it runs, the game still plays but coins aren't saved.

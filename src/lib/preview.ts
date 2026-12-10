@@ -14,12 +14,23 @@ export async function openPreviewDatabase() {
   const { rows } = await db.query<{ ready: boolean }>(
     "select exists (select 1 from information_schema.schemata where schema_name = 'app') as ready",
   );
-  if (rows[0].ready) return db;
+  const ready = rows[0].ready;
+  if (!ready) await db.exec(readFileSync("supabase/preview/bootstrap.sql", "utf8"));
 
-  await db.exec(readFileSync("supabase/preview/bootstrap.sql", "utf8"));
-  for (const file of readdirSync("supabase/migrations").sort())
-    await db.exec(readFileSync(`supabase/migrations/${file}`, "utf8"));
-  await seed(db);
+  // Apply any migration this copy hasn't had yet, so new features work without starting over.
+  await db.exec("create table if not exists public.preview_migrations (name text primary key)");
+  const files = readdirSync("supabase/migrations").sort();
+  const done = new Set(
+    (await db.query<{ name: string }>("select name from public.preview_migrations")).rows.map((r) => r.name),
+  );
+  // Databases made before migrations were tracked already have the first one.
+  if (ready && !done.size) done.add(files[0]);
+  for (const file of files) {
+    if (!done.has(file)) await db.exec(readFileSync(`supabase/migrations/${file}`, "utf8"));
+    await db.query("insert into public.preview_migrations values ($1) on conflict do nothing", [file]);
+  }
+  if (!ready) await seed(db);
+  if (!ready || !done.has("20261210000000_krillion.sql")) await seedCatches(db);
   return db;
 }
 
@@ -116,4 +127,20 @@ async function seed(db: PGlite) {
     slug: "four-pass-loop", notes: "Permits are the hard part. Set a reminder for the release date.",
     answers: [[jacob, "in"], [theo, "in"]],
   });
+}
+
+/** A few Krillion catches, so the leaderboard has something on it. */
+async function seedCatches(db: PGlite) {
+  const [jacob, dario, jullian, romel] = previewPeople.map((p) => p.id);
+  const catches: [string, string, number, number, number][] = [
+    [jacob, "mackerel", 20, 6, 0], [jacob, "swordfish", 4, 55, 2], [jacob, "puffer", 10, 17, 1],
+    [dario, "sardine", 24, 5, 0], [dario, "angler", 1.5, 162, 3],
+    [jullian, "snapper", 16, 8, 0], [jullian, "squid", 9, 20, 1],
+    [romel, "bass", 8, 20, 1],
+  ];
+  for (const [user, fish, odds, coins, depth] of catches)
+    await db.query(
+      "insert into app.catches (user_id, fish, odds, coins, depth, caught_at) values ($1, $2, $3, $4, $5, now() - interval '1 day')",
+      [user, fish, odds, coins, depth],
+    );
 }

@@ -8,6 +8,7 @@ import type { GroupSummary } from "@/lib/data";
 const icons = {
   when: "M7 2v2H5a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2h-2V2h-2v2H9V2zM5 9h14v10H5zm2 2v2h2v-2zm4 0v2h2v-2zm4 0v2h2v-2z",
   plans: "M14 6l-3.8 5 2.9 3.8-1.6 1.2C9.8 13.7 7 10 7 10l-6 8h22z",
+  fish: "M2 12c3.2-4.6 8.6-6 13.2-3.2L21 5v14l-5.8-3.8C10.6 18 5.2 16.6 2 12zm5.5-1.6a1.3 1.3 0 1 0 0 2.6 1.3 1.3 0 0 0 0-2.6z",
 };
 
 /** Two tabs, When and Plans, with a small link to your own page. */
@@ -21,13 +22,15 @@ export function Nav({ groups, remembered }: { groups: GroupSummary[]; remembered
   }, [here]);
 
   useLiveRefresh();
-  useSwipeTabs(current && (path === `/g/${current}` || path === `/g/${current}/plans`) ? `/g/${current}` : null, path);
+  const tabs = current ? [`/g/${current}`, `/g/${current}/plans`, `/g/${current}/krillion`] : [];
+  useSwipeTabs(tabs, tabs.indexOf(path));
 
   const base = `/g/${current}`;
   const items = current
     ? [
         { href: base, label: "When", jp: "いつ", icon: icons.when, on: path === base },
         { href: `${base}/plans`, label: "Plans", jp: "予定", icon: icons.plans, on: path.startsWith(`${base}/plans`) },
+        { href: `${base}/krillion`, label: "Krillion", jp: "釣り", icon: icons.fish, on: path === `${base}/krillion` },
       ]
     : [];
 
@@ -46,13 +49,13 @@ export function Nav({ groups, remembered }: { groups: GroupSummary[]; remembered
                 key={item.label}
                 href={item.href}
                 aria-current={item.on ? "page" : undefined}
-                className={`flex min-h-10 flex-1 items-center justify-center gap-1.5 rounded-full px-4 text-[0.9375rem] transition-colors duration-300 ${
+                className={`flex min-h-10 flex-1 items-center justify-center gap-1.5 rounded-full px-2.5 text-[0.9375rem] sm:px-4 transition-colors duration-300 ${
                   item.on ? "bg-panel font-semibold text-ink shadow-sm" : "text-soft hover:text-ink"
                 }`}
               >
                 <svg viewBox="0 0 24 24" className="size-4 fill-current" aria-hidden="true"><path d={item.icon} /></svg>
                 {item.label}
-                <span className="text-xs font-normal whitespace-nowrap opacity-60" lang="ja" aria-hidden="true">{item.jp}</span>
+                <span className="hidden text-xs font-normal whitespace-nowrap opacity-60 min-[400px]:inline" lang="ja" aria-hidden="true">{item.jp}</span>
               </Link>
             ))}
           </nav>
@@ -102,7 +105,7 @@ function useLiveRefresh() {
 }
 
 /**
- * A swipe that's in flight between the two tabs: set when the old page slides
+ * A swipe that's in flight between tabs: set when the old page slides
  * off, read by the next page so it slides in from the other side.
  */
 let arriving: { from: 1 | -1; at: number } | null = null;
@@ -110,22 +113,22 @@ let arriving: { from: 1 | -1; at: number } | null = null;
 const GLIDE = "transform 280ms cubic-bezier(.2,.8,.2,1)";
 
 /**
- * On a phone, swipe left from When to get to Plans, and right to come back.
+ * On a phone, swipe left for the next tab (When, Plans, Krillion) and right for the one before.
  * The page tracks the finger one to one, then glides the rest of the way off
  * while the next tab, already loaded, glides in from the other edge.
  */
-function useSwipeTabs(base: string | null, path: string) {
+function useSwipeTabs(tabs: string[], index: number) {
   const router = useRouter();
+  const list = tabs.join(" ");
   useEffect(() => {
-    if (!base) return;
-    const onPlans = path !== base;
-    const next = onPlans ? base : `${base}/plans`;
-    // Load the other tab fully ahead of time, so the swap needs no network.
-    router.prefetch(next, { kind: "full" });
+    if (index < 0) return;
+    const all = list.split(" ");
+    const prev = all[index - 1], next = all[index + 1];
+    // Load the neighboring tabs fully ahead of time, so the swap needs no network.
+    for (const href of [prev, next]) if (href) router.prefetch(href, { kind: "full" });
     const main = document.querySelector("main");
     if (!main) return;
     const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const toward = onPlans ? 1 : -1; // the direction the finger moves to go to the other tab
     let start: { x: number; y: number; t: number } | null = null;
     let axis: "x" | "y" | null = null;
     let dx = 0, frame = 0, last = { x: 0, t: 0 }, speed = 0;
@@ -164,8 +167,9 @@ function useSwipeTabs(base: string | null, path: string) {
       const dt = e.timeStamp - last.t;
       if (dt > 0) speed = 0.7 * ((x - last.x) / dt) + 0.3 * speed;
       last = { x, t: e.timeStamp };
-      // One to one toward the other tab; a soft, resisting pull the wrong way.
-      dx = Math.sign(ddx) === toward ? ddx : toward * -1 * Math.min(60, Math.abs(ddx) * 0.25);
+      // One to one toward a tab that exists; a soft, resisting pull where there is none.
+      const open = ddx < 0 ? next : prev;
+      dx = open ? ddx : Math.sign(ddx) * Math.min(60, Math.abs(ddx) * 0.25);
       cancelAnimationFrame(frame);
       frame = requestAnimationFrame(() => paint(dx));
     };
@@ -175,12 +179,14 @@ function useSwipeTabs(base: string | null, path: string) {
       cancelAnimationFrame(frame);
       if (axis !== "x") return;
       // Go if dragged a quarter of the way, or flicked.
-      const go = dx * toward > innerWidth * 0.25 || (dx * toward > 20 && speed * toward > 0.35);
+      const toward = dx < 0 ? -1 : 1;
+      const target = toward < 0 ? next : prev;
+      const go = target && (Math.abs(dx) > innerWidth * 0.25 || (Math.abs(dx) > 20 && speed * toward > 0.35));
       if (!go) return paint(0, true);
-      if (still) return void router.push(next);
+      if (still) return void router.push(target);
       paint(toward * innerWidth, true);
       arriving = { from: (toward * -1) as 1 | -1, at: Date.now() };
-      router.push(next);
+      router.push(target);
     };
     const cancel = () => {
       start = null;
@@ -200,5 +206,5 @@ function useSwipeTabs(base: string | null, path: string) {
       cancelAnimationFrame(frame);
       main.style.willChange = "";
     };
-  }, [base, path, router]);
+  }, [list, index, router]);
 }

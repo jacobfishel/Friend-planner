@@ -14,6 +14,7 @@ import { previewPeople } from "@/lib/preview-people";
 import { routeBySlug } from "@/lib/routes";
 import { encrypt } from "@/lib/secrets";
 import { syncGroup, syncOne } from "@/lib/sync";
+import { coinsFor, fishById, type AnswerTier } from "@/lib/krillion";
 
 export type Result = { error?: string; ok?: string } | null;
 
@@ -358,3 +359,28 @@ export const claimItem = async (_: Result, f: FormData) =>
 
 export const removeItem = async (_: Result, f: FormData) =>
   save((q) => q("delete from app.packing_items where id = $1 returning id", [uuid(f, "id")]), "");
+
+// ---------------------------------------------------------------- krillion
+
+/** Saves a landed fish. The server works out the coins from the fish and the answer. */
+export async function recordCatch(fishId: string, answerTier: number): Promise<{ error?: string; total?: number }> {
+  const fish = fishById(String(fishId));
+  const tier = Number(answerTier);
+  if (!fish || !Number.isInteger(tier) || tier < 0 || tier > 4) return { error: "That catch didn't count." };
+  const me = await requireMe();
+  try {
+    const [row] = await asUser(me.id, (q) =>
+      q<{ total: number }>("select app.record_catch($1, $2, $3, $4) as total", [
+        fish.id, fish.odds, coinsFor(fish, tier as AnswerTier), tier,
+      ]),
+    );
+    refresh();
+    return { total: row.total };
+  } catch (error) {
+    const code = (error as { code?: string }).code;
+    if (code === "P0001") return { error: (error as Error).message };
+    if (code === "42883" || code === "42P01") return { error: "Coins can't be saved until the database gets the Krillion update." };
+    console.error(error);
+    return { error: "That catch didn't save. Try again." };
+  }
+}

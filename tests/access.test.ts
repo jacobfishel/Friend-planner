@@ -82,3 +82,19 @@ describe("who can change what", () => {
     expect((await as(SITE, "select id from app.groups")).rows).toHaveLength(0);
   });
 });
+
+describe("Krillion catches", () => {
+  it("shares catches with groupmates only, and only through record_catch", async () => {
+    await as(ANA, "select app.create_group('Boat')");
+    const boat = (await as(ANA, "select invite_code from app.groups")).rows[0].invite_code;
+    await as(BEN, "select app.join_group($1)", [boat]);
+    expect((await as(BEN, "select app.record_catch('sardine', 24, 5, 0) as total")).rows[0].total).toBe(5);
+    expect((await as(ANA, "select fish from app.catches")).rows).toHaveLength(1);
+    expect((await as(CAL, "select fish from app.catches")).rows).toHaveLength(0);
+    await expect(as(BEN, "insert into app.catches (user_id, fish, odds, coins, depth) values ($1, 'krillion', 0.1, 5000, 4)", [BEN]))
+      .rejects.toThrow(/permission/);
+  });
+  it("turns away catches that come too fast", async () => {
+    await expect(as(BEN, "select app.record_catch('sardine', 24, 5, 0)")).rejects.toThrow(/Slow down/);
+  });
+});

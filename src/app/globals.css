@@ -276,3 +276,165 @@
   100% { transform: translate(-140px, 320px) rotate(540deg); opacity: 0; }
 }
 [data-theme="dusk"] .jp-scene { filter: brightness(.72) saturate(.85) hue-rotate(-8deg); }
+
+/* ---------------------------------------------------------------- Krillion */
+.kr-view { background: #071431; box-shadow: var(--shadow); touch-action: manipulation; user-select: none; -webkit-user-select: none; }
+.kr-view input { user-select: text; -webkit-user-select: text; }
+.kr-panel { background: color-mix(in srgb, var(--panel) 94%, transparent); border-radius: 1rem; box-shadow: 0 10px 30px rgb(0 0 0 / .18); backdrop-filter: blur(6px); }
+.kr-shake { animation: kr-shake 420ms cubic-bezier(.36,.07,.19,.97); }
+@keyframes kr-shake {
+  10%, 90% { transform: translate(-2px, 1px); } 20%, 80% { transform: translate(4px, -2px); }
+  30%, 50%, 70% { transform: translate(-6px, 2px); } 40%, 60% { transform: translate(6px, -1px); }
+}
+.kr-nope { animation: kr-nope 300ms; border-color: var(--alarm); }
+@keyframes kr-nope { 25% { transform: translateX(-6px); } 75% { transform: translateX(6px); } }
+
+/* scenery */
+.kr-waves {
+  background:
+    radial-gradient(14px 8px at 14px 6px, #63c1cc 98%, transparent) 0 0 / 28px 24px repeat-x,
+    linear-gradient(#63c1cc, #63c1cc) 0 12px / 100% 12px no-repeat;
+  animation: kr-waves 3s linear infinite;
+}
+@keyframes kr-waves { to { background-position: 28px 0, 0 12px; } }
+.kr-boat { animation: kr-bob 3s ease-in-out infinite; transform-origin: 50% 80%; }
+@keyframes kr-bob { 50% { transform: translateY(5px) rotate(-1.5deg); } }
+.kr-rod { transform: rotate(0deg); }
+.kr-rod-cast { animation: kr-cast 600ms cubic-bezier(.5,0,.3,1.4); }
+@keyframes kr-cast { 0% { transform: rotate(0); } 45% { transform: rotate(-70deg); } 100% { transform: rotate(0); } }
+.kr-cloud { animation: kr-cloud 30s linear infinite; filter: blur(1px); }
+@keyframes kr-cloud { from { translate: -20vw 0; } to { translate: 40vw 0; } }
+.kr-ray {
+  width: 60px; transform: skewX(-12deg); transform-origin: top;
+  background: linear-gradient(rgb(255 255 255 / .22), transparent);
+  animation: kr-ray 7s ease-in-out infinite; filter: blur(4px);
+}
+@keyframes kr-ray { 50% { opacity: .35; transform: skewX(-6deg); } }
+.kr-bubble { animation: kr-bubble 6s linear infinite; }
+@keyframes kr-bubble { from { transform: translateY(0); opacity: 0; } 15% { opacity: .8; } to { transform: translate(10px, -260px); opacity: 0; } }
+.kr-jelly { animation: kr-jelly 5s ease-in-out infinite; }
+@keyframes kr-jelly { 50% { transform: translateY(-30px) scaleY(.9); } }
+.kr-tendril { animation: kr-tendril 2s ease-in-out infinite; transform-box: fill-box; transform-origin: top; }
+@keyframes kr-tendril { 50% { transform: skewX(12deg); } }
+.kr-glow { animation: kr-twinkle 3s ease-in-out infinite; box-shadow: 0 0 6px currentColor; }
+@keyframes kr-twinkle { 0%, 100% { opacity: .15; } 50% { opacity: 1; } }
+.kr-far-light { width: 10px; height: 10px; border-radius: 50%; background: #bfffef; box-shadow: 0 0 18px 6px #5fffd0; animation: kr-twinkle 4s ease-in-out infinite; }
+.kr-vent { width: 40px; height: 120px; margin-left: -20px; background: radial-gradient(ellipse at bottom, rgb(255 120 60 / .55), transparent 70%); filter: blur(6px); animation: kr-vent 2.6s ease-in-out infinite; }
+@keyframes kr-vent { 50% { transform: scaleY(1.3) translateY(-10px); opacity: .6; } }
+.kr-eye-deep { width: 90px; height: 40px; margin-left: -45px; border-radius: 50%; background: radial-gradient(circle, #111 0 22%, #ffcf3d 24% 40%, #a04b00 42% 55%, transparent 58%); filter: drop-shadow(0 0 14px #ff9d00); animation: kr-blink 6s infinite; opacity: .85; }
+@keyframes kr-blink { 0%, 44%, 52%, 100% { transform: scaleY(1); } 48% { transform: scaleY(.05); } }
+
+/* line and lure */
+.kr-line { stroke: rgb(255 255 255 / .75); stroke-width: 1.4; transition: stroke 200ms; }
+.kr-line.kr-taut { stroke: #ff6a6a; stroke-width: 2; }
+.kr-lure { border-radius: 50% 50% 50% 0; rotate: -45deg; background: #b8432f; border: 2px solid #fff; box-shadow: 0 0 12px 3px currentColor; }
+.kr-ripple { position: absolute; inset: -6px; border-radius: 50%; border: 2px solid rgb(255 255 255 / .8); opacity: 0; }
+.kr-ripple.kr-ring { animation: kr-ring 600ms ease-out; }
+@keyframes kr-ring { from { transform: scale(.5); opacity: 1; } to { transform: scale(5); opacity: 0; } }
+
+/* rarity reveal */
+.kr-banner { animation: kr-banner 3s ease-out both; text-shadow: 0 2px 10px rgb(0 0 0 / .6); }
+@keyframes kr-banner { 0% { transform: scale(.6); opacity: 0; } 12% { transform: scale(1.08); opacity: 1; } 20% { transform: scale(1); } 80% { opacity: 1; } 100% { opacity: 0; transform: translateY(-14px); } }
+.kr-banner-2 p:first-child { filter: drop-shadow(0 0 8px #7cc4ff); }
+.kr-banner-3 p:first-child { filter: drop-shadow(0 0 12px #c79bff); animation: kr-pulse 0.8s ease-in-out 3; }
+.kr-banner-4 p:first-child {
+  background: linear-gradient(90deg, #ffd25e, #fff6c9, #ff9d00, #ffd25e); background-size: 200% 100%;
+  -webkit-background-clip: text; background-clip: text; color: transparent !important;
+  filter: drop-shadow(0 0 14px #ffb300); animation: kr-gold 1.2s linear infinite, kr-pulse .8s ease-in-out 3;
+}
+.kr-banner-4::before { content: ""; position: absolute; inset: -60px -20px; background: radial-gradient(circle, rgb(255 210 94 / .35), transparent 60%); z-index: -1; animation: kr-pulse 1s ease-in-out infinite; }
+@keyframes kr-gold { to { background-position: -200% 0; } }
+@keyframes kr-pulse { 50% { transform: scale(1.08); } }
+
+/* fish */
+.kr-fish { --swim: .45s; }
+.kr-fish .kr-tail { animation: kr-tail var(--swim) ease-in-out infinite alternate; transform-box: fill-box; transform-origin: 100% 50%; }
+.kr-fish .kr-fin { animation: kr-fin calc(var(--swim) * 1.6) ease-in-out infinite alternate; transform-box: fill-box; transform-origin: 80% 10%; }
+.kr-fish .kr-tentacles { animation: kr-tent calc(var(--swim) * 2) ease-in-out infinite alternate; transform-box: fill-box; transform-origin: 100% 50%; }
+.kr-fish .kr-flap { animation: kr-flap calc(var(--swim) * 3) ease-in-out infinite alternate; transform-origin: center; }
+.kr-fish .kr-wave { animation: kr-wave calc(var(--swim) * 2.4) ease-in-out infinite alternate; transform-box: fill-box; transform-origin: 80% 50%; }
+.kr-fish .kr-puff { animation: kr-puff 2.4s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+.kr-fish .kr-legs { animation: kr-legs calc(var(--swim) * .8) linear infinite alternate; transform-box: fill-box; transform-origin: top; }
+.kr-fish .kr-antenna { animation: kr-antenna 1.6s ease-in-out infinite alternate; transform-box: fill-box; transform-origin: 0 100%; }
+.kr-fish .kr-bulb { animation: kr-bulb 1.4s ease-in-out infinite; filter: drop-shadow(0 0 6px #9fffe0); }
+.kr-fish .kr-star { animation: kr-twinkle 1.6s ease-in-out infinite; }
+.kr-fish .kr-eye { animation: kr-eye 5s infinite; transform-box: fill-box; transform-origin: center; }
+.kr-fish.kr-still .kr-tail, .kr-fish.kr-still .kr-fin { animation-duration: .7s; }
+@keyframes kr-tail { from { transform: rotate(-16deg); } to { transform: rotate(16deg); } }
+@keyframes kr-fin { from { transform: rotate(-12deg); } to { transform: rotate(18deg); } }
+@keyframes kr-tent { from { transform: skewY(-10deg) scaleX(1.05); } to { transform: skewY(10deg) scaleX(.92); } }
+@keyframes kr-flap { from { transform: scaleY(1); } to { transform: scaleY(.72); } }
+@keyframes kr-wave { from { transform: skewY(-5deg); } to { transform: skewY(5deg); } }
+@keyframes kr-puff { 50% { transform: scale(1.12); } }
+@keyframes kr-legs { from { transform: skewX(-25deg); } to { transform: skewX(25deg); } }
+@keyframes kr-antenna { from { transform: rotate(-6deg); } to { transform: rotate(8deg); } }
+@keyframes kr-bulb { 50% { opacity: .55; } }
+@keyframes kr-eye { 0%, 46%, 50%, 100% { transform: scaleY(1); } 48% { transform: scaleY(.1); } }
+.kr-fighting { filter: drop-shadow(0 0 0 transparent); }
+.kr-fighting .kr-fish { animation: kr-thrash .12s linear infinite alternate; }
+.kr-fighting::after { content: ""; position: absolute; inset: -20%; border-radius: 50%; border: 2px dashed rgb(255 255 255 / .5); animation: kr-ring .5s ease-out infinite; }
+@keyframes kr-thrash { from { translate: 0 -3px; } to { translate: 0 3px; } }
+
+.kr-r-uncommon .kr-body { filter: drop-shadow(0 0 3px rgb(79 191 114 / .6)); }
+.kr-r-rare .kr-body { filter: drop-shadow(0 0 6px #3a8fe0) drop-shadow(0 0 2px #fff); }
+.kr-r-epic .kr-body { animation: kr-epic 1.6s ease-in-out infinite; }
+@keyframes kr-epic { 0%, 100% { filter: drop-shadow(0 0 6px #9b5de5); } 50% { filter: drop-shadow(0 0 16px #c79bff) drop-shadow(0 0 3px #fff); } }
+.kr-r-legendary .kr-body { animation: kr-legend 1.4s ease-in-out infinite; }
+@keyframes kr-legend { 0%, 100% { filter: drop-shadow(0 0 8px #f0a500) drop-shadow(0 0 2px #fff6c9); } 50% { filter: drop-shadow(0 0 22px #ffd25e) drop-shadow(0 0 4px #fff); } }
+.kr-r-mythic .kr-body { animation: kr-mythic 3s linear infinite; }
+@keyframes kr-mythic {
+  0% { filter: hue-rotate(0deg) drop-shadow(0 0 14px #ff4fa3); }
+  50% { filter: hue-rotate(180deg) drop-shadow(0 0 26px #3cf0ff); }
+  100% { filter: hue-rotate(360deg) drop-shadow(0 0 14px #ff4fa3); }
+}
+.kr-shine {
+  position: absolute; inset: 0; pointer-events: none; mix-blend-mode: screen;
+  background: linear-gradient(110deg, transparent 35%, rgb(255 255 255 / .9) 50%, transparent 65%) 0 0 / 250% 100%;
+  animation: kr-shine 2.2s ease-in-out infinite;
+}
+@keyframes kr-shine { from { background-position: 150% 0; } to { background-position: -100% 0; } }
+.kr-sparkle {
+  position: absolute; width: 10px; height: 10px; pointer-events: none;
+  background: currentColor; clip-path: polygon(50% 0, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0 50%, 38% 38%);
+  animation: kr-sparkle 1.6s ease-in-out infinite; filter: drop-shadow(0 0 4px currentColor);
+}
+@keyframes kr-sparkle { 0%, 100% { transform: scale(0) rotate(0); opacity: 0; } 50% { transform: scale(1) rotate(90deg); opacity: 1; } }
+.kr-aura {
+  position: absolute; inset: -35%; border-radius: 50%; pointer-events: none;
+  background: conic-gradient(from 0deg, #ff4fa3, #6a2cff, #3cf0ff, #fff27a, #ff4fa3);
+  filter: blur(18px); opacity: .45; animation: kr-spin 4s linear infinite;
+}
+@keyframes kr-spin { to { transform: rotate(360deg); } }
+
+/* the reel and the tension bar */
+.kr-reel {
+  position: relative; touch-action: none; cursor: grab;
+  background: radial-gradient(circle at 35% 30%, #5a6b7d, #263241 70%); border: 3px solid rgb(255 255 255 / .35);
+  box-shadow: 0 8px 20px rgb(0 0 0 / .4), inset 0 2px 6px rgb(255 255 255 / .2);
+}
+.kr-reel:active { cursor: grabbing; }
+.kr-reel:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+.kr-reel-arm { position: absolute; left: 50%; top: 50%; width: 42%; height: 10px; margin-top: -5px; border-radius: 5px; background: #c9d3dc; transform-origin: 0 50%; }
+.kr-reel-handle { position: absolute; left: calc(50% + 34%); top: 50%; width: 22px; height: 22px; margin: -11px 0 0 -11px; border-radius: 50%; background: #b8432f; border: 3px solid #fff; box-shadow: 0 2px 6px rgb(0 0 0 / .4); }
+.kr-fight-bar { animation: kr-fight .3s ease-in-out infinite alternate; }
+@keyframes kr-fight { to { box-shadow: 0 0 14px 3px #ff4d4d; } }
+.kr-fight-label { animation: kr-pulse .3s ease-in-out infinite; }
+
+/* results */
+.kr-result { background: color-mix(in srgb, var(--panel) 96%, transparent); border-radius: 1.25rem; box-shadow: 0 20px 50px rgb(0 0 0 / .35); animation: kr-pop 500ms cubic-bezier(.2,1.4,.4,1) both; }
+@keyframes kr-pop { from { transform: scale(.7); opacity: 0; } }
+.kr-result-epic::before, .kr-result-legendary::before, .kr-result-mythic::before {
+  content: ""; position: absolute; inset: 0; border-radius: inherit; overflow: hidden; pointer-events: none;
+  background: repeating-conic-gradient(from 0deg at 50% 38%, rgb(255 255 255 / 0) 0 10deg, var(--ray) 10deg 20deg);
+  animation: kr-spin 14s linear infinite; opacity: .5;
+}
+.kr-result-epic { --ray: rgb(155 93 229 / .18); }
+.kr-result-legendary { --ray: rgb(240 165 0 / .22); }
+.kr-result-mythic { --ray: rgb(255 79 163 / .2); }
+.kr-result-legendary, .kr-result-mythic { overflow: hidden; }
+.kr-catch { animation: kr-catch 1.8s ease-in-out infinite; }
+@keyframes kr-catch { 50% { transform: translateY(-8px) rotate(-3deg); } }
+.kr-coins { color: #d99a00; animation: kr-pop 600ms 300ms cubic-bezier(.2,1.6,.4,1) both; }
+.kr-coin { display: inline-block; width: .8em; height: .8em; border-radius: 50%; vertical-align: -0.05em; background: radial-gradient(circle at 35% 30%, #fff3b0, #f0b400 55%, #b87900); box-shadow: inset 0 0 0 2px #d99a00; }
+.kr-guide-legendary, .kr-guide-mythic { background-image: radial-gradient(circle at 50% 30%, rgb(255 210 94 / .18), transparent 70%); }
+.kr-guide-mythic { background-image: radial-gradient(circle at 50% 30%, rgb(255 79 163 / .2), transparent 70%); }

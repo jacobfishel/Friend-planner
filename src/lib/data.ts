@@ -133,3 +133,39 @@ export async function getPlans(groupId: string) {
     q<Plan>(`select ${PLAN_FIELDS} from app.plans where group_id = $1 order by start_date, created_at`, [groupId]),
   );
 }
+
+export type Angler = { id: string; coins: number; catches: number; rarest: { fish: string; odds: number } | null };
+
+/**
+ * Everyone's Krillion coins and rarest catch. Null when the hosted database
+ * hasn't had the Krillion update yet, so the game still works without saving.
+ */
+export async function getKrillionBoard(group: Group): Promise<Angler[] | null> {
+  const me = await requireMe();
+  const ids = JSON.stringify(group.members.map((m) => m.id));
+  try {
+    const rows = await asUser(me.id, (q) =>
+      q<{ user_id: string; coins: number; catches: number; fish: string | null; odds: string | null }>(
+        `select user_id, sum(coins)::int as coins, count(*)::int as catches,
+                (array_agg(fish order by odds, caught_at))[1] as fish,
+                min(odds)::text as odds
+         from app.catches
+         where user_id in (select jsonb_array_elements_text($1::jsonb)::uuid)
+         group by user_id`,
+        [ids],
+      ),
+    );
+    return group.members.map((m) => {
+      const r = rows.find((row) => row.user_id === m.id);
+      return {
+        id: m.id,
+        coins: r?.coins ?? 0,
+        catches: r?.catches ?? 0,
+        rarest: r?.fish ? { fish: r.fish, odds: Number(r.odds) } : null,
+      };
+    });
+  } catch (error) {
+    if ((error as { code?: string }).code === "42P01") return null;
+    throw error;
+  }
+}
