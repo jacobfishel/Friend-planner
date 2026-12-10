@@ -31,7 +31,7 @@ export const versions: Version[] = [
       "Everyone is now a little animated anime guy with huge shiny eyes instead of a name. Hover or tap one to see who it is.",
       "A Kiss button next to everyone's faces: one of the crew flies in, blows you a kiss and makes a finger heart.",
     ],
-    commit: "4c05a50b304d4b8ec1226102fb158eccbc253aaa",
+    commit: "88b91025d367da39cb5a02fce5fd1dc298602b96",
   },
   {
     number: 7,
