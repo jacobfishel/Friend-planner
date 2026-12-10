@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useId, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 
 type Spot = { x: number; y: number };
@@ -97,7 +97,7 @@ export function DoNotPush() {
       onClick={push}
       aria-label={pushes ? `Cheese (pushed ${pushes} ${pushes === 1 ? "time" : "times"})` : "Cheese"}
       style={spot ? { position: "fixed", left: spot.x, top: spot.y, zIndex: 60 } : undefined}
-      className={`cheese block h-[126px] w-[84px] drop-shadow-[0_6px_6px_rgb(0_0_0/0.18)] ${
+      className={`cheese block size-[76px] drop-shadow-[0_4px_4px_rgb(0_0_0/0.15)] ${
         flying ? "tumble transition-[left,top] duration-700 ease-[cubic-bezier(.2,.9,.3,1.2)]" : ""
       }`}
     >
@@ -171,53 +171,38 @@ function somewhereElse(from: DOMRect, w: number, h: number): Spot {
   return best;
 }
 
-/** A glossy yellow emoji-style fist with the middle finger up, and "Cheese" written small along it. */
+/**
+ * A flat cartoon hand with the middle finger up: peach skin, a tan edge on
+ * each finger, a pale fingernail, and "Cheese" written small along the finger.
+ */
 function CheeseHand() {
-  const id = useId().replace(/:/g, "");
-  const shade = "rgb(196 112 0 / .35)";
+  const skin = "#fdd0ab", tan = "#e2a672", nail = "#ffe6dc";
+  // Each part gets a tan copy nudged down and left, which draws the edges and creases.
+  const parts = [
+    <path key="palm" d="M20 58 L86 58 L87.5 78 Q86.5 86 80 88 Q74 94 64 92 Q56 97 46 94 Q36 96 28 90 Q21 86 20 78 Z" />,
+    <rect key="index" x="20" y="41" width="18" height="40" rx="9" />,
+    <rect key="ring" x="57" y="40" width="16.5" height="36" rx="8.25" />,
+    <rect key="pinky" x="72" y="47" width="14.5" height="31" rx="7.25" />,
+    <rect key="middle" x="36.5" y="3" width="22" height="68" rx="11" />,
+  ];
   return (
-    <svg viewBox="0 0 100 150" className="size-full overflow-visible">
-      <defs>
-        <linearGradient id={`${id}-fist`} x1="0" y1="0" x2=".35" y2="1">
-          <stop offset="0" stopColor="#ffd84f" />
-          <stop offset=".6" stopColor="#fdbd2c" />
-          <stop offset="1" stopColor="#f0a01a" />
-        </linearGradient>
-        <linearGradient id={`${id}-finger`} x1="0" y1="0" x2="1" y2="0">
-          <stop offset="0" stopColor="#f6ac1f" />
-          <stop offset=".45" stopColor="#ffd44a" />
-          <stop offset="1" stopColor="#f2a31c" />
-        </linearGradient>
-        <radialGradient id={`${id}-glow`} cx=".55" cy=".45" r=".5">
-          <stop offset="0" stopColor="#ffe68a" stopOpacity=".9" />
-          <stop offset="1" stopColor="#ffe68a" stopOpacity="0" />
-        </radialGradient>
-      </defs>
-
-      {/* the middle finger */}
-      <rect x="40" y="4" width="20.5" height="72" rx="10.25" fill={`url(#${id}-finger)`} />
-
-      {/* fist, thumb and wrist as one soft shape */}
-      <path
-        d="M40 62 C36 53 24 53 22 61 C20.5 66 20.5 71 21.5 74 C12 72 7.5 81 10 93 C12 104 19 111 26 116 L24 139 Q51 146 78 139 L76 116 C84 108 88.5 96 87.5 80 C87 70 84.5 63.5 78.5 60.5 C74.5 57 68 57.5 65 61 C63.5 57.5 61.5 57 60.5 58 L60.5 64 L40 64 Z"
-        fill={`url(#${id}-fist)`}
-      />
-      <ellipse cx="54" cy="94" rx="26" ry="30" fill={`url(#${id}-glow)`} />
-
-      {/* soft creases where the folded fingers and thumb meet */}
-      <path d="M40 63 C40 72 40.5 80 42 86" fill="none" stroke={shade} strokeWidth="1.6" strokeLinecap="round" />
-      <path d="M60.5 63 C61 70 64 76 66 80" fill="none" stroke={shade} strokeWidth="1.4" strokeLinecap="round" />
-      <path d="M21.5 74 C25 80 28 92 33 100" fill="none" stroke={shade} strokeWidth="1.6" strokeLinecap="round" />
-      <path d="M26 116 Q51 122 76 116" fill="none" stroke="rgb(196 112 0 / .25)" strokeWidth="1.4" strokeLinecap="round" />
-      {/* a little shine on the knuckles and fingertip */}
-      <ellipse cx="29" cy="60" rx="4" ry="2.4" fill="#fff3c4" opacity=".55" />
-      <ellipse cx="47" cy="12" rx="2.6" ry="4.5" fill="#fff3c4" opacity=".5" />
-
+    <svg viewBox="0 0 100 100" className="size-full overflow-visible">
+      {/* thumb, tucked behind on the left */}
+      <path d="M23 60 Q13 64 10.5 71 Q13 81 23 87 Z" fill={tan} />
+      {parts.map((part) => (
+        <g key={part.key}>
+          <g fill={tan} transform="translate(-2.4 2.4)">{part}</g>
+          <g fill={skin}>{part}</g>
+        </g>
+      ))}
+      {/* fingernail */}
+      <rect x="39.5" y="8.5" width="16" height="15" rx="6.5" fill={tan} />
+      <rect x="40" y="6" width="16" height="14.5" rx="6.5" fill={nail} />
       {/* the word, small and centered on the finger */}
       <text
-        x="50.25" y="34" transform="rotate(-90 50.25 34)"
+        x="47.5" y="42" transform="rotate(-90 47.5 42)"
         textAnchor="middle" dominantBaseline="central"
-        fontSize="9" fontWeight="700" fill="#9a5200" style={{ letterSpacing: "0.06em" }}
+        fontSize="7.5" fontWeight="700" fill="#b0632f" style={{ letterSpacing: "0.06em" }}
       >
         Cheese
       </text>
