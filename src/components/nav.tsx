@@ -26,8 +26,8 @@ export function Nav({ groups, remembered }: { groups: GroupSummary[]; remembered
   const base = `/g/${current}`;
   const items = current
     ? [
-        { href: base, label: "When", icon: icons.when, on: path === base },
-        { href: `${base}/plans`, label: "Plans", icon: icons.plans, on: path.startsWith(`${base}/plans`) },
+        { href: base, label: "When", jp: "いつ", icon: icons.when, on: path === base },
+        { href: `${base}/plans`, label: "Plans", jp: "予定", icon: icons.plans, on: path.startsWith(`${base}/plans`) },
       ]
     : [];
 
@@ -35,7 +35,8 @@ export function Nav({ groups, remembered }: { groups: GroupSummary[]; remembered
     <header className="pt-[env(safe-area-inset-top)]">
       <div className="mx-auto flex max-w-5xl flex-wrap items-center gap-x-4 gap-y-3 py-3 pr-14 pl-4 md:pl-8">
         <Link href="/" className="flex items-center gap-2 font-display text-xl font-medium">
-          <svg viewBox="0 0 24 24" className="size-6 fill-forest" aria-hidden="true"><path d={icons.plans} /></svg>
+          {/* A red hanko seal: 旅, "journey". */}
+          <span className="hanko size-8 font-display text-lg leading-none font-bold" aria-hidden="true">旅</span>
           Trailmates
         </Link>
         {items.length > 0 && (
@@ -51,6 +52,7 @@ export function Nav({ groups, remembered }: { groups: GroupSummary[]; remembered
               >
                 <svg viewBox="0 0 24 24" className="size-4 fill-current" aria-hidden="true"><path d={item.icon} /></svg>
                 {item.label}
+                <span className="text-xs font-normal whitespace-nowrap opacity-60" lang="ja" aria-hidden="true">{item.jp}</span>
               </Link>
             ))}
           </nav>

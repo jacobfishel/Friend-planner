@@ -1,55 +1,57 @@
 @import "tailwindcss";
 
-/* Day: forest and stone in morning light. Dusk: the same trail after sundown. */
+/* Day: washi paper, sumi ink and a vermilion torii red. Night: indigo, like dyed aizome cloth. */
 :root {
   color-scheme: light;
-  --bg: #f6f3ec;
-  --panel: #ffffff;
-  --raised: #efebe2;
-  --ink: #1f2a24;
-  --soft: #5e6b62;
-  --line: #e2ddd2;
-  --accent: #2f5d46;
+  --bg: #f5efe3;
+  --panel: #fffaf1;
+  --raised: #efe6d6;
+  --ink: #221e1b;
+  --soft: #6b625a;
+  --line: #e5dac7;
+  --accent: #b8432f;
   --on-accent: #ffffff;
-  --link: #2f5d46;
-  --alarm: #a5401f;
-  --forest: #2f5d46;
-  --sage: #8fa98f;
-  --stone: #d9d3c7;
-  --sky: #a9c6d9;
-  /* Calendar: nobody, some, everyone free. */
-  --free-none: #ebe7de;
-  --free-some: #d4e2d3;
-  --free-all: #4f8a63;
+  --link: #9c3a28;
+  --alarm: #8f2d3a;
+  --forest: #3f5a33;
+  --sage: #a7b58c;
+  --stone: #d9cfbd;
+  --sky: #a9c0d6;
+  --sakura: #f2c4cf;
+  /* Calendar: nobody, some, everyone free, in shades of matcha. */
+  --free-none: #efe7d9;
+  --free-some: #e1e6c9;
+  --free-all: #6f8f45;
   --on-free-all: #ffffff;
-  --shadow: 0 1px 2px rgb(31 42 36 / 0.05), 0 8px 24px rgb(31 42 36 / 0.07);
+  --shadow: 0 1px 2px rgb(34 30 27 / 0.05), 0 8px 24px rgb(34 30 27 / 0.06);
   /* Older screens still read these. */
   --heat-0: var(--free-none);
-  --heat-1: #e3ebe1;
+  --heat-1: #ebeedd;
   --heat-2: var(--free-some);
-  --heat-3: #a8c6ad;
+  --heat-3: #b9c891;
   --heat-4: var(--free-all);
 }
 [data-theme="dusk"] {
   color-scheme: dark;
-  --bg: #142019;
-  --panel: #1e2b25;
-  --raised: #26352e;
-  --ink: #ece8df;
-  --soft: #a3b0a8;
-  --line: #2f3f37;
-  --accent: #8cc09a;
-  --on-accent: #142019;
-  --link: #8cc09a;
-  --alarm: #f0a07e;
-  --forest: #8cc09a;
-  --free-none: #1b2722;
-  --free-some: #2c4537;
-  --free-all: #8cc09a;
-  --on-free-all: #142019;
+  --bg: #141a26;
+  --panel: #1c2333;
+  --raised: #252e42;
+  --ink: #efe8dc;
+  --soft: #a8adb9;
+  --line: #2e374b;
+  --accent: #e0765c;
+  --on-accent: #141a26;
+  --link: #f0937a;
+  --alarm: #f3a28c;
+  --forest: #a9c07e;
+  --sakura: #6b3f4c;
+  --free-none: #1a2131;
+  --free-some: #2d3a33;
+  --free-all: #a9c07e;
+  --on-free-all: #141a26;
   --shadow: 0 1px 2px rgb(0 0 0 / 0.2), 0 8px 24px rgb(0 0 0 / 0.25);
-  --heat-1: #24382d;
-  --heat-3: #5d8f6c;
+  --heat-1: #222d2e;
+  --heat-3: #6f8a52;
 }
 
 @theme inline {
@@ -74,14 +76,16 @@
   --color-oxblood: var(--forest);
   --color-bottle: var(--forest);
   --color-walnut: var(--line);
-  --font-sans: var(--font-figtree), system-ui, sans-serif;
-  --font-display: var(--font-fraunces), Georgia, serif;
-  --radius-card: 1rem;
+  --font-sans: var(--font-body), "Hiragino Sans", system-ui, sans-serif;
+  --font-display: var(--font-display-face), "Hiragino Mincho ProN", Georgia, serif;
+  --radius-card: 0.875rem;
 }
 
 @layer base {
   body {
-    background: var(--bg);
+    background-color: var(--bg);
+    /* Faint washi paper grain. */
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .45 0 0 0 0 .38 0 0 0 0 .3 0 0 0 .07 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
     color: var(--ink);
     font-family: var(--font-sans);
     font-size: 1rem;
@@ -90,7 +94,7 @@
   }
   h1, h2, h3 {
     font-family: var(--font-display);
-    font-weight: 500;
+    font-weight: 700;
     line-height: 1.2;
     letter-spacing: -0.01em;
     text-wrap: balance;
@@ -127,7 +131,7 @@
   .field::placeholder { color: var(--soft); opacity: 1; }
   .label { display: block; font-weight: 500; margin-bottom: 0.3rem; }
   .rule { border-top: 1px solid var(--line); }
-  .card { background: var(--panel); border-radius: var(--radius-card); box-shadow: var(--shadow); }
+  .card { background: var(--panel); border-radius: var(--radius-card); box-shadow: var(--shadow), inset 0 0 0 1px var(--line); }
   .eyebrow { font-size: 0.8125rem; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--soft); }
   /* Pebble choices: links or radio labels */
   .choice {
@@ -141,10 +145,12 @@
   }
   .choice:has(input:focus-visible) { outline: 2px solid var(--accent); outline-offset: 2px; }
   .hatch { background-image: repeating-linear-gradient(135deg, transparent 0 4px, color-mix(in srgb, var(--ink) 12%, transparent) 4px 5px); }
-  /* Faint contour lines, like a topo map. */
-  .topo {
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240' fill='none' stroke='%232f5d46' stroke-opacity='.07'%3E%3Cpath d='M-20 60c40-30 80 20 120-5s70-40 160 10M-20 100c50-25 90 25 130 0s70-35 150 15M-20 140c45-20 95 25 135 5s75-30 145 15M-20 180c50-25 90 20 140 0s70-25 140 20M-20 220c40-15 100 20 140 0s80-20 140 15'/%3E%3C/svg%3E");
+  /* Seigaiha: the overlapping blue-sea waves of Japanese textiles, very faint. */
+  .topo, .seigaiha {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='20' fill='none' stroke='%23b8432f' stroke-opacity='.09'%3E%3Cpath d='M0 20a20 20 0 0 1 40 0M6 20a14 14 0 0 1 28 0M12 20a8 8 0 0 1 16 0M-20 10a20 20 0 0 1 40 0M-14 10a14 14 0 0 1 28 0M-8 10a8 8 0 0 1 16 0M20 10a20 20 0 0 1 40 0M26 10a14 14 0 0 1 28 0M32 10a8 8 0 0 1 16 0'/%3E%3C/svg%3E");
   }
+  /* A red hanko seal, for the logo. */
+  .hanko { display: inline-grid; place-items: center; background: var(--accent); color: var(--on-accent); border-radius: 0.4rem; box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--on-accent) 35%, transparent); }
   .rise { animation: rise 700ms cubic-bezier(.22,1,.36,1) both; }
 }
 
@@ -259,3 +265,16 @@
   69%, 75% { transform: scale(1.3); }
   100% { transform: scale(1); }
 }
+
+/* Cherry petals drifting across the header. */
+.jp-petal {
+  width: 10px; height: 8px; border-radius: 80% 10% 80% 10%;
+  background: #f5c6d2; box-shadow: inset -1px -1px 0 #e8a3b5;
+  animation: jp-petal 11s linear infinite;
+}
+@keyframes jp-petal {
+  0% { transform: translate(0, -20px) rotate(0deg); opacity: 0; }
+  10% { opacity: .9; }
+  100% { transform: translate(-140px, 320px) rotate(540deg); opacity: 0; }
+}
+[data-theme="dusk"] .jp-scene { filter: brightness(.72) saturate(.85) hue-rotate(-8deg); }

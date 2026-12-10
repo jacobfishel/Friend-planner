@@ -30,6 +30,7 @@ export const versions: Version[] = [
       "A Cheese button, shaped like a hand flipping you off. Push it and a chubby orange cat trots in, winds up, swats it somewhere else, waves and trots off.",
       "Everyone is now a little animated anime guy with huge shiny eyes instead of a name. Hover or tap one to see who it is.",
       "A Kiss button next to everyone's faces: one of the crew flies in, blows you a kiss and makes a finger heart.",
+      "A Japanese look: washi-paper colors, a red hanko-seal logo, Japanese fonts, a Mt. Fuji and torii header with falling cherry petals, and いつ and 予定 on the tabs.",
     ],
     commit: "8a78f7423d10c429c2ec37d54c4ac7c35a6e8f14",
   },

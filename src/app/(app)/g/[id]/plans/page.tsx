@@ -51,7 +51,7 @@ export default async function Plans({ params }: PageProps<"/g/[id]/plans">) {
     <div className="rise">
       <div className="mt-2 mb-6 flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h1>Plans</h1>
+          <h1>Plans <span lang="ja" className="ml-1 text-lg font-medium text-soft">予定</span></h1>
           <p className="text-soft">{group.name}</p>
         </div>
         {group.isMember && <Link href={`/g/${id}/plans/new`} className="btn">New plan</Link>}

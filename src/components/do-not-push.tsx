@@ -171,30 +171,32 @@ function somewhereElse(from: DOMRect, w: number, h: number): Spot {
   return best;
 }
 
-/** A cartoon hand with the middle finger up and "Cheese" written along it. */
+/** A cartoon fist with the middle finger up and "Cheese" written along it. */
 function CheeseHand() {
-  const skin = "#ffd7b5", edge = "#c98f68";
+  const skin = "#ffd9bd", light = "#ffe9da", edge = "#b97f5c";
+  const line = { stroke: edge, strokeWidth: 2.2, strokeLinejoin: "round" as const, strokeLinecap: "round" as const };
   return (
     <svg viewBox="0 0 100 150" className="size-full overflow-visible">
-      {/* the middle finger, standing tall */}
-      <rect x="37" y="5" width="27" height="92" rx="13.5" fill={skin} stroke={edge} strokeWidth="2.5" />
-      <rect x="42.5" y="9.5" width="16" height="14" rx="7" fill="#ffe9da" stroke={edge} strokeWidth="1.2" />
-      {/* palm, with the other fingers folded down */}
-      <rect x="14" y="78" width="74" height="64" rx="24" fill={skin} stroke={edge} strokeWidth="2.5" />
-      <rect x="14" y="72" width="24" height="30" rx="12" fill={skin} stroke={edge} strokeWidth="2.5" />
-      <rect x="63" y="74" width="21" height="28" rx="10.5" fill={skin} stroke={edge} strokeWidth="2.5" />
-      <rect x="81" y="84" width="15" height="23" rx="7.5" fill={skin} stroke={edge} strokeWidth="2.5" />
-      <rect x="37.5" y="86" width="26" height="14" fill={skin} />
-      {/* thumb tucked across */}
-      <path d="M8 112 Q6 96 22 99 Q42 103 50 113 Q46 122 30 120 Q12 120 8 112 Z" fill={skin} stroke={edge} strokeWidth="2.5" />
-      {/* a little wedge of cheese in the palm */}
-      <path d="M58 112 L82 104 L82 124 L58 124 Z" fill="#f6c945" stroke="#d29b1f" strokeWidth="1.5" strokeLinejoin="round" />
-      <path d="M58 112 L82 104 L82 108 L58 116 Z" fill="#fbe08a" />
-      <circle cx="66" cy="119" r="2" fill="#d29b1f" />
-      <circle cx="75" cy="115" r="1.6" fill="#d29b1f" />
-      <circle cx="77" cy="121" r="1.2" fill="#d29b1f" />
-      {/* the word, running up the finger */}
-      <text x="50.5" y="55" transform="rotate(-90 50.5 55)" textAnchor="middle" dominantBaseline="central" fontSize="14" fontWeight="800" fill="#9a3b22" style={{ letterSpacing: "0.04em" }}>
+      {/* the middle finger, tucked behind the fist at its base */}
+      <rect x="40" y="8" width="21" height="96" rx="10.5" fill={skin} {...line} />
+      <ellipse cx="50.5" cy="19" rx="6" ry="7" fill={light} stroke={edge} strokeWidth="1.2" />
+      {/* the fist */}
+      <rect x="16" y="78" width="70" height="62" rx="26" fill={skin} {...line} />
+      {/* folded fingers: index, ring and pinky */}
+      <rect x="17" y="66" width="23" height="34" rx="11.5" fill={skin} {...line} />
+      <rect x="61" y="68" width="21" height="32" rx="10.5" fill={skin} {...line} />
+      <rect x="78" y="78" width="14" height="26" rx="7" fill={skin} {...line} />
+      <rect x="41.2" y="75" width="18.6" height="8" fill={skin} />
+      <path d="M23 84 q5.5 3 11 0 M66 85 q5 3 10 0" fill="none" {...line} strokeWidth="1.5" />
+      {/* thumb wrapped across the front */}
+      <path d="M15 108 Q15 96 28 98 L52 103 Q61 106 58 114 Q55 120 45 119 L25 117 Q15 116 15 108 Z" fill={skin} {...line} />
+      <rect x="47" y="104.5" width="9" height="10" rx="4.5" fill={light} stroke={edge} strokeWidth="1.1" />
+      {/* the word, small and centered along the finger */}
+      <text
+        x="50.5" y="45" transform="rotate(-90 50.5 45)"
+        textAnchor="middle" dominantBaseline="central"
+        fontSize="10" fontWeight="700" fill="#9a3b22" style={{ letterSpacing: "0.06em" }}
+      >
         Cheese
       </text>
     </svg>

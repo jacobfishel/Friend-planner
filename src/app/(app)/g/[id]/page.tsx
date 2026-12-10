@@ -2,7 +2,7 @@ import { DateTime } from "luxon";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { CalendarRefresh } from "@/components/client";
-import { CoverArt } from "@/components/cover";
+import { JapanScene } from "@/components/japan-scene";
 import { Legend, WhenCalendar } from "@/components/calendar";
 import { DoNotPush } from "@/components/do-not-push";
 import { KissButton } from "@/components/kiss";
@@ -59,11 +59,11 @@ export default async function When({ params, searchParams }: PageProps<"/g/[id]"
     <div className="rise">
       {/* A quiet view to start the page */}
       <section className="relative overflow-hidden rounded-[1.25rem] bg-forest text-white">
-        <CoverArt motif="calm" seed="when" width={1600} className="absolute inset-0 size-full" />
-        <div className="absolute inset-0 bg-gradient-to-t from-[#1f2a24]/75 via-[#1f2a24]/25 to-transparent" />
+        <JapanScene className="absolute inset-0 size-full" />
+        <div className="absolute inset-0 bg-gradient-to-t from-[#221e1b]/70 via-[#221e1b]/10 to-transparent" />
         <div className="relative flex min-h-40 flex-col justify-end p-5 md:min-h-52 md:p-8">
           <p className="text-sm font-medium text-white/85">
-            {groups.length > 1 ? "Your groups" : "Your group"}
+            {groups.length > 1 ? "Your groups" : "Your group"} <span lang="ja" className="ml-1 opacity-80">仲間</span>
           </p>
           <div className="flex flex-wrap items-baseline gap-x-4">
             {groups.map((g) =>

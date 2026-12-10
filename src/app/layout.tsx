@@ -1,12 +1,13 @@
 import type { Metadata, Viewport } from "next";
-import { Figtree, Fraunces } from "next/font/google";
+import { Shippori_Mincho, Zen_Kaku_Gothic_New } from "next/font/google";
 import { cookies } from "next/headers";
 import { VersionMenu } from "@/components/version-menu";
 import { ServiceWorker } from "@/components/client";
 import "./globals.css";
 
-const figtree = Figtree({ subsets: ["latin"], variable: "--font-figtree" });
-const fraunces = Fraunces({ subsets: ["latin"], variable: "--font-fraunces", axes: ["SOFT", "opsz"] });
+// A Japanese brush-serif for headings, and a clean Japanese gothic for everything else.
+const body = Zen_Kaku_Gothic_New({ subsets: ["latin"], weight: ["400", "500", "700"], variable: "--font-body" });
+const display = Shippori_Mincho({ subsets: ["latin"], weight: ["500", "700", "800"], variable: "--font-display-face" });
 
 export const metadata: Metadata = {
   title: { default: "Trailmates", template: "%s · Trailmates" },
@@ -15,12 +16,12 @@ export const metadata: Metadata = {
   icons: { icon: "/icons/icon-192.png", apple: "/icons/apple-touch-icon.png" },
 };
 
-export const viewport: Viewport = { themeColor: "#f6f3ec", viewportFit: "cover" };
+export const viewport: Viewport = { themeColor: "#f5efe3", viewportFit: "cover" };
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   const theme = (await cookies()).get("theme")?.value === "dusk" ? "dusk" : "day";
   return (
-    <html lang="en" data-theme={theme} className={`${figtree.variable} ${fraunces.variable}`} suppressHydrationWarning>
+    <html lang="en" data-theme={theme} className={`${body.variable} ${display.variable}`} suppressHydrationWarning>
       <body>
         {children}
         <VersionMenu />
