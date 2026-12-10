@@ -107,12 +107,10 @@ export function Mate({ id, name, size = 36, className = "", label = true }: Mate
         )}
         {look.style === 5 && (
           <>
-            {/* surfer: wavy, sun-streaked, long enough to cover the ears */}
-            <path d="M15 24 Q10 30 11.5 38 Q12 43 8 46 Q14 46.5 15.5 41 Q17 35 17 28 Z" fill={hair} />
-            <path d="M49 24 Q54 30 52.5 38 Q52 43 56 46 Q50 46.5 48.5 41 Q47 35 47 28 Z" fill={hair} />
-            <path d="M12 30 Q9 14 26 10 Q40 6 50 14 Q55 20 53 30 Q50 24 46 23 Q47 28 44 31 Q42 25 37 24 Q37 29 33 31 Q33 25 28 24 Q27 29 23 30 Q24 25 20 24 Q18 28 15 31 Z" fill={hair} />
-            <path className="mate-sway" style={{ ...delay, transformOrigin: "33px 9px" }} d="M19 13 Q26 6.5 36 7.5 Q44 8.5 48 14 Q40 10.5 32 11 Q25 11 19 13 Z" fill={hair} />
-            <path d="M19 17 Q25 12 32 12.5 M37 11.5 Q44 12.5 48 18 M12.5 33 Q11.5 38 13 41.5 M51.5 33 Q52.5 38 51 41.5" fill="none" stroke="#d39c62" strokeWidth="1.5" strokeLinecap="round" />
+            {/* short surfer cut: tousled, sun-streaked, swept to the side */}
+            <path className="mate-sway" style={{ ...delay, transformOrigin: "33px 12px" }} d="M18 15 L16 7 L24 10.5 L26 3.5 L32 8.5 L38.5 3 L40.5 10 L48 7 L46.5 15 Z" fill={hair} />
+            <path d="M13 32 Q10 15 25 10 Q38 6 49 13 Q55 18 52 31 L49.5 25 L46.5 29 Q45.5 23 41.5 22 L40.5 27 Q37.5 21 33.5 22 L31.5 27 Q29.5 21 25.5 22 L23.5 28 Q21.5 22.5 18.5 24 L16.5 30 Z" fill={hair} />
+            <path d="M20 16 Q25 12.5 31 12.5 M37 11.5 Q43 12.5 47 17" fill="none" stroke="#d39c62" strokeWidth="1.5" strokeLinecap="round" />
           </>
         )}
         {look.style === 4 && (
