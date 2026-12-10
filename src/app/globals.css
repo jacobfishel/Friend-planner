@@ -163,12 +163,37 @@
 /* The cat that guards the button. */
 .tumble { animation: tumble 700ms cubic-bezier(.2,.9,.3,1) both; }
 @keyframes tumble { to { transform: rotate(720deg); } }
-.cat-walk { animation: cat-bob 260ms ease-in-out infinite alternate; }
-@keyframes cat-bob { to { translate: 0 -4px; } }
-.cat-tail { transform-origin: 22px 70px; animation: cat-tail 900ms ease-in-out infinite alternate; }
-@keyframes cat-tail { from { transform: rotate(-8deg); } to { transform: rotate(10deg); } }
-.cat-paw { transform: rotate(-60deg); transition: transform 140ms cubic-bezier(.3,1.6,.5,1); }
-.cat-paw-swat { transform: rotate(18deg); }
+.cheese { transform-origin: 50% 90%; }
+.cheese:not(.tumble):hover { animation: cheese-wiggle 500ms ease-in-out; }
+@keyframes cheese-wiggle { 25% { transform: rotate(-7deg); } 75% { transform: rotate(7deg); } }
+.cat-walking { animation: cat-bob 220ms ease-in-out infinite alternate; }
+@keyframes cat-bob { to { translate: 0 -5px; } }
+.cat-leg { transform-box: fill-box; transform-origin: top center; }
+.cat-walking .cat-leg-a { animation: cat-step 220ms ease-in-out infinite alternate; }
+.cat-walking .cat-leg-b { animation: cat-step 220ms ease-in-out infinite alternate-reverse; }
+@keyframes cat-step { from { transform: rotate(-22deg); } to { transform: rotate(22deg); } }
+.cat-tail { transform-origin: 32px 86px; animation: cat-tail 700ms ease-in-out infinite alternate; }
+@keyframes cat-tail { from { transform: rotate(-12deg); } to { transform: rotate(14deg); } }
+.cat-ear { transform-origin: 124px 30px; animation: cat-ear 2.2s ease-in-out infinite; }
+@keyframes cat-ear { 0%, 80%, 100% { transform: rotate(0); } 85% { transform: rotate(-16deg); } 90% { transform: rotate(4deg); } }
+.cat-head { transform-origin: 110px 70px; transition: transform 250ms cubic-bezier(.3,1.6,.5,1); }
+.cat-peek .cat-head { transform: rotate(-10deg); }
+.cat-proud .cat-head { animation: cat-nuzzle 450ms ease-in-out infinite alternate; }
+@keyframes cat-nuzzle { from { transform: rotate(-6deg); } to { transform: rotate(6deg); } }
+.cat-blink { transform-origin: 110px 45px; animation: mate-blink 3s infinite; }
+.cat-paw { transform: rotate(62deg); transition: transform 160ms cubic-bezier(.3,1.7,.5,1); }
+.cat-windup .cat-paw { transform: rotate(-120deg); transition-duration: 220ms; }
+.cat-swat .cat-paw { transform: rotate(8deg); transition-duration: 80ms; }
+.cat-proud .cat-paw { animation: cat-wave 300ms ease-in-out infinite alternate; }
+@keyframes cat-wave { from { transform: rotate(-70deg); } to { transform: rotate(-30deg); } }
+.cat-pow { animation: cat-pow 300ms ease-out both; transform-box: fill-box; transform-origin: center; }
+@keyframes cat-pow { from { opacity: 0; transform: scale(.4); } }
+.cat-bubble { animation: cat-bubble 300ms cubic-bezier(.3,1.7,.5,1) both; }
+@keyframes cat-bubble { from { opacity: 0; transform: scale(.3) translateY(10px); } }
+.cat-love { top: -10%; opacity: 0; animation: cat-love 1s ease-out both; }
+.cat-love-1 { animation-delay: 150ms; }
+.cat-love-2 { animation-delay: 300ms; }
+@keyframes cat-love { 0% { opacity: 0; transform: translateY(10px) scale(.5); } 30% { opacity: 1; } 100% { opacity: 0; transform: translateY(-36px) scale(1.2); } }
 
 .leaflet-container { background: #e6e9df !important; font-family: var(--font-sans) !important; border-radius: var(--radius-card); }
 

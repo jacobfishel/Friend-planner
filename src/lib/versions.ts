@@ -27,7 +27,7 @@ export const versions: Version[] = [
       "Pages keep themselves up to date, so when a friend changes their work hours you see it without reloading.",
       "On a phone, swipe left from When to get to Plans, and right to come back.",
       "Your work hours show on your page as saved, with a Remove button, like days away.",
-      "A Cheese button. Push it and an orange cat walks in and swats it somewhere else.",
+      "A Cheese button, shaped like a hand flipping you off. Push it and a chubby orange cat trots in, winds up, swats it somewhere else, waves and trots off.",
       "Everyone is now a little animated anime guy with huge shiny eyes instead of a name. Hover or tap one to see who it is.",
       "A Kiss button next to everyone's faces: one of the crew flies in, blows you a kiss and makes a finger heart.",
     ],
