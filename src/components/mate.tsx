@@ -5,7 +5,7 @@
  */
 
 const SKIN = { light: "#ffe2cb", tan: "#e8b48a", brown: "#cf9468" };
-const EYES = ["#3b2a22", "#2f4f6b", "#3f5f3a", "#4a3a2a"];
+const EYES = { blue: "#3d7fd1", green: "#3f9a62", brown: "#8a5530", amber: "#b9772e", hazel: "#7a6a2e" };
 
 /** Natural hair colors, as [hair, darker shade]. */
 const HAIR = {
@@ -15,20 +15,20 @@ const HAIR = {
   sandy: ["#c99a55", "#a57a3d"],
 } as const;
 
-type Look = { skin: keyof typeof SKIN; hair: keyof typeof HAIR; style: number };
+type Look = { skin: keyof typeof SKIN; hair: keyof typeof HAIR; eyes: keyof typeof EYES; style: number };
 
 /**
  * The crew, as they asked to be drawn. Matched by first name, so it works for
  * their real accounts and the made-up preview people alike.
  */
 const CREW: Record<string, Look> = {
-  jacob: { skin: "light", hair: "brown", style: 0 },
-  andrew: { skin: "light", hair: "sandy", style: 1 },
-  bllard: { skin: "light", hair: "sandy", style: 1 },
-  jullian: { skin: "tan", hair: "black", style: 2 },
-  julian: { skin: "tan", hair: "black", style: 2 },
-  romel: { skin: "tan", hair: "black", style: 3 },
-  dario: { skin: "brown", hair: "darkBrown", style: 4 },
+  jacob: { skin: "light", hair: "brown", eyes: "blue", style: 0 },
+  andrew: { skin: "light", hair: "sandy", eyes: "green", style: 1 },
+  bllard: { skin: "light", hair: "sandy", eyes: "green", style: 1 },
+  jullian: { skin: "tan", hair: "black", eyes: "brown", style: 2 },
+  julian: { skin: "tan", hair: "black", eyes: "brown", style: 2 },
+  romel: { skin: "tan", hair: "black", eyes: "amber", style: 3 },
+  dario: { skin: "brown", hair: "darkBrown", eyes: "hazel", style: 4 },
 };
 
 /** A small, steady number from a string, so the same person always looks the same. */
@@ -44,7 +44,8 @@ function lookFor(id: string, name: string): Look {
   const h = hash(id);
   const skins = Object.keys(SKIN) as Look["skin"][];
   const hairs = Object.keys(HAIR) as Look["hair"][];
-  return { skin: skins[h % skins.length], hair: hairs[(h >>> 4) % hairs.length], style: (h >>> 8) % 5 };
+  const eyes = Object.keys(EYES) as Look["eyes"][];
+  return { skin: skins[h % skins.length], hair: hairs[(h >>> 4) % hairs.length], eyes: eyes[(h >>> 3) % eyes.length], style: (h >>> 8) % 5 };
 }
 
 export type MateProps = { id: string; name: string; color: string; size?: number; className?: string; label?: boolean };
@@ -54,8 +55,7 @@ export function Mate({ id, name, size = 36, className = "", label = true }: Mate
   const look = lookFor(id, name);
   const skin = SKIN[look.skin];
   const [hair, shade] = HAIR[look.hair];
-  const eye = EYES[(h >>> 3) % EYES.length];
-  const happy = (h >>> 6) % 5 === 0;
+  const eye = EYES[look.eyes];
   const mouth = (h >>> 9) % 3;
   // Everyone moves a little out of step with everyone else.
   const delay = { animationDelay: `-${(h % 2400) / 1000}s` };
@@ -109,32 +109,40 @@ export function Mate({ id, name, size = 36, className = "", label = true }: Mate
           <path d="M12 35 Q8 18 18 12 Q20 4 30 6 Q36 0 44 6 Q54 8 52 20 Q56 26 52 35 L49 27 L44 31 L41 24 L36 29 L32 22 L28 29 L24 23 L19 30 L16 25 Z" fill={hair} />
         )}
 
-        {/* eyebrows */}
-        <path d="M21 31.5 L29 30.5 M35 30.5 L43 31.5" stroke={shade} strokeWidth="2" strokeLinecap="round" />
+        {/* eyebrows, set low and confident */}
+        <path d="M19.5 28 Q24 26.2 29 28.6 M35 28.6 Q40 26.2 44.5 28" fill="none" stroke={shade} strokeWidth="1.7" strokeLinecap="round" />
 
-        {/* eyes: big and shiny, or happy arcs */}
-        {happy ? (
-          <g fill="none" stroke={eye} strokeWidth="2.4" strokeLinecap="round">
-            <path d="M22 40 Q25.5 35 29 40" />
-            <path d="M35 40 Q38.5 35 42 40" />
-          </g>
-        ) : (
-          <g className="mate-blink" style={delay}>
-            <ellipse cx="25.5" cy="39" rx="3.6" ry="4.6" fill={eye} />
-            <ellipse cx="38.5" cy="39" rx="3.6" ry="4.6" fill={eye} />
-            <circle cx="24.2" cy="37.2" r="1.5" fill="#fff" />
-            <circle cx="37.2" cy="37.2" r="1.5" fill="#fff" />
-            <circle cx="26.8" cy="41.2" r="0.7" fill="#fff" />
-            <circle cx="39.8" cy="41.2" r="0.7" fill="#fff" />
+        {/* huge shiny anime eyes */}
+        <g className="mate-blink" style={delay}>
+          {[24, 40].map((x) => (
+            <g key={x}>
+              <ellipse cx={x} cy="40.5" rx="6" ry="7.4" fill="#fff" />
+              <ellipse cx={x} cy="41" rx="5.2" ry="6.8" fill={eye} />
+              <path d={`M${x - 5.2} 40 Q${x} 31 ${x + 5.2} 40 Q${x} 36.5 ${x - 5.2} 40 Z`} fill="#000" opacity=".35" />
+              <ellipse cx={x} cy="44.5" rx="3.6" ry="2.4" fill="#fff" opacity=".22" />
+              <ellipse cx={x} cy="41.5" rx="2.4" ry="3.3" fill="#120c0a" />
+              <circle cx={x - 2} cy="38" r="2.3" fill="#fff" />
+              <circle cx={x + 2.2} cy="44" r="1" fill="#fff" />
+              {/* top lash line, with a flick at the outer corner */}
+              <path
+                d={x < 32 ? `M${x + 6} 34.6 Q${x} 31.6 ${x - 6.6} 35.6 L${x - 8} 34.4` : `M${x - 6} 34.6 Q${x} 31.6 ${x + 6.6} 35.6 L${x + 8} 34.4`}
+                fill="none" stroke="#1d1512" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"
+              />
+            </g>
+          ))}
+        </g>
+
+        {/* blush and mouth: a smirk, a grin, or a small cool smile */}
+        <ellipse cx="17" cy="48.5" rx="3" ry="1.5" fill="#f29aa8" opacity=".5" />
+        <ellipse cx="47" cy="48.5" rx="3" ry="1.5" fill="#f29aa8" opacity=".5" />
+        {mouth === 0 && <path d="M28.5 50 Q32.5 52 36 49" fill="none" stroke="#6b3a30" strokeWidth="1.6" strokeLinecap="round" />}
+        {mouth === 1 && (
+          <g>
+            <path d="M28.5 49.5 Q32 54 35.5 49.5 Z" fill="#8f3b34" />
+            <path d="M29.6 49.9 L34.4 49.9 L34 50.9 L30 50.9 Z" fill="#fff" />
           </g>
         )}
-
-        {/* blush and mouth */}
-        <ellipse cx="20.5" cy="45.5" rx="3" ry="1.6" fill="#f29aa8" opacity=".45" />
-        <ellipse cx="43.5" cy="45.5" rx="3" ry="1.6" fill="#f29aa8" opacity=".45" />
-        {mouth === 0 && <path d="M28.5 47 Q32 50.5 35.5 47" fill="none" stroke="#6b3a30" strokeWidth="1.6" strokeLinecap="round" />}
-        {mouth === 1 && <path d="M28 46.5 Q32 52 36 46.5 Z" fill="#8f3b34" />}
-        {mouth === 2 && <path d="M29 47.5 Q33 49 36 46.5" fill="none" stroke="#6b3a30" strokeWidth="1.6" strokeLinecap="round" />}
+        {mouth === 2 && <path d="M29.5 50.2 Q32 51.6 34.5 50.2" fill="none" stroke="#6b3a30" strokeWidth="1.6" strokeLinecap="round" />}
       </svg>
     </span>
   );

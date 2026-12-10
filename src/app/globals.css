@@ -179,7 +179,7 @@
 /* Everyone's little characters. Their name shows on hover or tap. */
 .mate-bob { animation: mate-bob 2.4s ease-in-out infinite; transform-origin: 32px 56px; }
 @keyframes mate-bob { 50% { transform: translateY(-2.5px) rotate(3deg); } }
-.mate-blink { transform-origin: 32px 39px; animation: mate-blink 4.2s infinite; }
+.mate-blink { transform-origin: 32px 40px; animation: mate-blink 4.2s infinite; }
 @keyframes mate-blink { 0%, 90%, 100% { transform: scaleY(1); } 94% { transform: scaleY(0.1); } }
 .mate-sway { animation: mate-sway 1.6s ease-in-out infinite alternate; }
 @keyframes mate-sway { from { transform: rotate(-7deg); } to { transform: rotate(7deg); } }
