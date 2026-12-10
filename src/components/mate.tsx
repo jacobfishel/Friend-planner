@@ -13,6 +13,7 @@ const HAIR = {
   darkBrown: ["#4a3123", "#33211a"],
   brown: ["#7a4b2c", "#5a361f"],
   sandy: ["#c99a55", "#a57a3d"],
+  surf: ["#8a5a32", "#5e3b20"],
 } as const;
 
 type Look = { skin: keyof typeof SKIN; hair: keyof typeof HAIR; eyes: keyof typeof EYES; style: number };
@@ -22,9 +23,9 @@ type Look = { skin: keyof typeof SKIN; hair: keyof typeof HAIR; eyes: keyof type
  * their real accounts and the made-up preview people alike.
  */
 const CREW: Record<string, Look> = {
-  jacob: { skin: "light", hair: "brown", eyes: "blue", style: 0 },
-  andrew: { skin: "light", hair: "sandy", eyes: "green", style: 1 },
-  bllard: { skin: "light", hair: "sandy", eyes: "green", style: 1 },
+  jacob: { skin: "light", hair: "brown", eyes: "brown", style: 0 },
+  andrew: { skin: "light", hair: "surf", eyes: "blue", style: 5 },
+  bllard: { skin: "light", hair: "surf", eyes: "blue", style: 5 },
   jullian: { skin: "tan", hair: "black", eyes: "brown", style: 2 },
   julian: { skin: "tan", hair: "black", eyes: "brown", style: 2 },
   romel: { skin: "tan", hair: "black", eyes: "amber", style: 3 },
@@ -102,6 +103,16 @@ export function Mate({ id, name, size = 36, className = "", label = true }: Mate
             {/* short, with a sporty headband */}
             <path d="M13 34 Q11 13 32 12 Q53 13 51 34 L49 26 L44 28 L40 22 L35 27 L30 21 L25 27 L20 23 L16 28 Z" fill={hair} />
             <path d="M14 27 Q32 19 50 27 L50 31 Q32 23 14 31 Z" fill="#c8553d" />
+          </>
+        )}
+        {look.style === 5 && (
+          <>
+            {/* surfer: wavy, sun-streaked, long enough to cover the ears */}
+            <path d="M15 24 Q10 30 11.5 38 Q12 43 8 46 Q14 46.5 15.5 41 Q17 35 17 28 Z" fill={hair} />
+            <path d="M49 24 Q54 30 52.5 38 Q52 43 56 46 Q50 46.5 48.5 41 Q47 35 47 28 Z" fill={hair} />
+            <path d="M12 30 Q9 14 26 10 Q40 6 50 14 Q55 20 53 30 Q50 24 46 23 Q47 28 44 31 Q42 25 37 24 Q37 29 33 31 Q33 25 28 24 Q27 29 23 30 Q24 25 20 24 Q18 28 15 31 Z" fill={hair} />
+            <path className="mate-sway" style={{ ...delay, transformOrigin: "33px 9px" }} d="M19 13 Q26 6.5 36 7.5 Q44 8.5 48 14 Q40 10.5 32 11 Q25 11 19 13 Z" fill={hair} />
+            <path d="M19 17 Q25 12 32 12.5 M37 11.5 Q44 12.5 48 18 M12.5 33 Q11.5 38 13 41.5 M51.5 33 Q52.5 38 51 41.5" fill="none" stroke="#d39c62" strokeWidth="1.5" strokeLinecap="round" />
           </>
         )}
         {look.style === 4 && (
