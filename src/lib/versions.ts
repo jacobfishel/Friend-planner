@@ -28,6 +28,7 @@ export const versions: Version[] = [
       "On a phone, swipe left from When to get to Plans, and right to come back.",
       "Your work hours show on your page as saved, with a Remove button, like days away.",
       "A Do not push button. Please don't push it.",
+      "Everyone is now a little animated anime guy instead of a name. Hover or tap one to see who it is.",
     ],
     commit: "035bfa1b75b2446fb640c164be912d9b82cf7640",
   },

@@ -7,7 +7,8 @@ import { CoverArt } from "@/components/cover";
 import { requireMe } from "@/lib/auth";
 import { getGroup, isUuid, PLAN_FIELDS, type Plan } from "@/lib/data";
 import { asUser } from "@/lib/db";
-import { clock, count, listNames, nightsBetween, range, weekday } from "@/lib/format";
+import { clock, count, nightsBetween, range, weekday } from "@/lib/format";
+import { Mate, Mates } from "@/components/mate";
 import { routeBySlug } from "@/lib/routes";
 
 type Answer = { user_id: string; status: "in" | "maybe" | "out" };
@@ -41,8 +42,8 @@ export default async function PlanPage({ params }: PageProps<"/g/[id]/plans/[pla
   const mine = answers.find((a) => a.user_id === me.id)?.status;
   const canEdit = group.isAdmin || (group.isMember && plan.created_by === me.id);
   const who = (status?: string) =>
-    group.members.filter((m) => answers.find((a) => a.user_id === m.id)?.status === status).map((m) => m.name);
-  const lists: [string, string[]][] = [
+    group.members.filter((m) => answers.find((a) => a.user_id === m.id)?.status === status).map((m) => ({ id: m.id, name: m.name, color: m.color }));
+  const lists: [string, ReturnType<typeof who>][] = [
     ["Going", who("in")], ["Maybe", who("maybe")], ["Can't go", who("out")], ["No answer yet", who()],
   ];
   const nights = nightsBetween(plan.start, plan.end);
@@ -86,8 +87,8 @@ export default async function PlanPage({ params }: PageProps<"/g/[id]/plans/[pla
             </Form>
           )}
           <dl className="mt-6 space-y-3">
-            {lists.filter(([, names]) => names.length).map(([label, names]) => (
-              <div key={label}><dt className="text-soft">{label}</dt><dd className="text-lg">{listNames(names)}</dd></div>
+            {lists.filter(([, people]) => people.length).map(([label, people]) => (
+              <div key={label}><dt className="text-soft">{label}</dt><dd className="mt-1"><Mates people={people} size={44} /></dd></div>
             ))}
           </dl>
         </section>
@@ -102,7 +103,7 @@ export default async function PlanPage({ params }: PageProps<"/g/[id]/plans/[pla
                   <li key={item.id} className="flex min-h-13 items-center gap-3 border-b border-line">
                     <span className="flex-1">{item.label}</span>
                     {owner && owner.id !== me.id ? (
-                      <span className="text-soft">{owner.name} has it</span>
+                      <span className="flex items-center gap-1.5 text-soft"><Mate id={owner.id} name={owner.name} color={owner.color} size={30} />has it</span>
                     ) : (
                       <Form action={claimItem}>
                         <input type="hidden" name="id" value={item.id} />

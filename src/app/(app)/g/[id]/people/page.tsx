@@ -1,3 +1,4 @@
+import { Mate } from "@/components/mate";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { leaveGroup, removeMember, resetInvite, setGroupHours, setMemberHours, setRole, updateGroup } from "@/app/actions";
@@ -61,7 +62,7 @@ export default async function People({ params }: PageProps<"/g/[id]/people">) {
               return (
                 <li key={m.id} className="rule py-4">
                   <div className="flex flex-wrap items-baseline justify-between gap-x-4">
-                    <h3>{m.name}{m.id === me.id && " (you)"}</h3>
+                    <h3 className="flex items-center gap-2.5"><Mate id={m.id} name={m.name} color={m.color} size={40} label={false} />{m.name}{m.id === me.id && " (you)"}</h3>
                     {m.role === "admin" && <span className="text-link">Group admin</span>}
                   </div>
                   <p>

@@ -5,10 +5,11 @@ import { CalendarRefresh } from "@/components/client";
 import { CoverArt } from "@/components/cover";
 import { Legend, WhenCalendar } from "@/components/calendar";
 import { DoNotPush } from "@/components/do-not-push";
+import { Mate, Mates } from "@/components/mate";
 import { dayMap } from "@/lib/availability";
 import { requireMe } from "@/lib/auth";
 import { getGroup, getPeople, myGroups } from "@/lib/data";
-import { count, listNames, today } from "@/lib/format";
+import { count, today } from "@/lib/format";
 
 /** How many months ahead the calendar goes. Two show at a time. */
 const MONTHS = 6;
@@ -51,7 +52,7 @@ export default async function When({ params, searchParams }: PageProps<"/g/[id]"
   const days = dayMap(people, months[0] < now ? now : months[0], last, me.timezone);
   const allFree = Object.values(days).filter((s) => s.every((x) => x === "free")).length;
   const missing = group.members.filter((m) => !m.connected && !skipped.has(m.id));
-  const shown = group.members.filter((m) => !skipped.has(m.id)).map((m) => ({ name: m.name, color: m.color }));
+  const shown = group.members.filter((m) => !skipped.has(m.id)).map((m) => ({ id: m.id, name: m.name, color: m.color }));
 
   return (
     <div className="rise">
@@ -89,21 +90,21 @@ export default async function When({ params, searchParams }: PageProps<"/g/[id]"
                   href={link({ without: toggle(m.id) })}
                   aria-label={on ? `Leave out ${m.name}` : `Include ${m.name}`}
                   aria-pressed={on}
-                  className={`flex min-h-11 items-center gap-2 rounded-full border px-4 transition-colors duration-300 ${
-                    on ? "border-transparent bg-panel shadow-sm" : "border-line text-soft line-through"
+                  data-name={m.name}
+                  className={`named grid size-14 place-items-center rounded-full border transition-[opacity,filter,background-color] duration-300 ${
+                    on ? "border-transparent bg-panel shadow-sm" : "border-dashed border-line opacity-45 grayscale"
                   }`}
                 >
-                  <i className={`size-2 rounded-full ${on ? "bg-free" : "bg-line"}`} />
-                  {m.name}
+                  <Mate id={m.id} name={m.name} color={m.color} size={44} label={false} />
                 </Link>
               </li>
             );
           })}
         </ul>
         {missing.length > 0 && (
-          <p className="mt-3 max-w-xl text-sm text-soft">
-            {listNames(missing.map((m) => m.name))} {missing.length === 1 ? "hasn't" : "haven't"} connected a
-            calendar yet, so only work hours and marked dates count for them.
+          <p className="mt-3 flex max-w-xl flex-wrap items-center gap-x-1.5 text-sm text-soft">
+            <Mates people={missing.map((m) => ({ id: m.id, name: m.name, color: m.color }))} size={26} />
+            <span>{missing.length === 1 ? "hasn't" : "haven't"} connected a calendar yet, so only work hours and marked dates count for them.</span>
           </p>
         )}
         <Link href={`/g/${id}/people`} className="textlink mt-3 inline-flex min-h-11 items-center text-sm">Invite friends or manage the group</Link>

@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { addDayMark, addFeed, removeCalendar, removeDayMark, removeMyHours, setMyHours, signOut, updateProfile } from "@/app/actions";
 import { ConfirmSubmit, Form, InstallButton, Submit, ThemeToggle } from "@/components/client";
+import { Mate } from "@/components/mate";
 import { ScheduleFields } from "@/components/schedule-fields";
 import { requireMe } from "@/lib/auth";
 import { googleReady, isPreview } from "@/lib/config";
@@ -34,7 +35,7 @@ export default async function You({ searchParams }: PageProps<"/me">) {
 
   return (
     <>
-      <h1 className="mt-4">{joined ? `You're in, ${me.display_name}` : me.display_name}</h1>
+      <h1 className="mt-4 flex items-center gap-3"><Mate id={me.id} name={me.display_name} color={me.color} size={56} label={false} />{joined ? `You're in, ${me.display_name}` : me.display_name}</h1>
       {typeof joined === "string" && isUuid(joined) && (
         <p className="mt-4 text-lg">
           Connect a calendar and set your work hours, then <Link className="textlink" href={`/g/${joined}`}>see when everyone is free</Link>.

@@ -3,15 +3,11 @@
 import Link from "next/link";
 import { Fragment, useState } from "react";
 import type { Status } from "@/lib/availability";
+import { Mate } from "./mate";
 
 /** Each day's status for each person, in the same order as `people`. */
 export type DayMap = Record<string, Status[]>;
-export type CalendarPerson = { name: string; color: string };
-
-/** The earthy colors people are given when they join. */
-const SWATCH: Record<string, string> = {
-  ochre: "#c8922e", sienna: "#a8552f", olive: "#7d8a3a", oxblood: "#8a3b3b", teal: "#2f7f7a", brass: "#b39a4a",
-};
+export type CalendarPerson = { id: string; name: string; color: string };
 
 const WEEKDAYS = ["S", "M", "T", "W", "T", "F", "S"];
 const MONTH = new Intl.DateTimeFormat("en-US", { month: "long", year: "numeric", timeZone: "UTC" });
@@ -143,10 +139,10 @@ export function WhenCalendar({ months, today, days, people, groupId }: {
               <dt className="text-xs font-semibold tracking-wide text-soft uppercase">{title}</dt>
               <dd className="mt-1">
                 {list.length ? (
-                  <ul className="flex flex-wrap gap-1.5">
+                  <ul className="flex flex-wrap gap-1.5 pt-1">
                     {list.map((p) => (
-                      <li key={p.name} className="flex items-center gap-1.5 rounded-full bg-panel px-2.5 py-1 text-sm">
-                        <i className="size-2 rounded-full" style={{ background: SWATCH[p.color] ?? "var(--sage)" }} />{p.name}
+                      <li key={p.id} className="rounded-full bg-panel p-0.5">
+                        <Mate id={p.id} name={p.name} color={p.color} size={38} />
                       </li>
                     ))}
                   </ul>

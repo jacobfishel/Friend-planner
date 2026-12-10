@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 import { previewAs } from "@/app/actions";
 import { InstallButton } from "@/components/client";
 import { CoverArt } from "@/components/cover";
+import { Mate } from "@/components/mate";
 import { SignIn } from "@/components/sign-in";
 import { getMe, safePath } from "@/lib/auth";
 import { emailSignIn, isPreview } from "@/lib/config";
@@ -43,9 +44,12 @@ export default async function Home({ searchParams }: PageProps<"/">) {
                   <form action={previewAs}>
                     <input type="hidden" name="id" value={p.id} />
                     <input type="hidden" name="next" value={target} />
-                    <button className="w-full px-1 py-3 text-left hover:bg-panel">
-                      <span className="block font-display text-2xl leading-tight">{p.name}</span>
-                      <span className="text-soft">{p.note}</span>
+                    <button className="flex w-full items-center gap-4 px-1 py-3 text-left hover:bg-panel">
+                      <Mate id={p.id} name={p.name} color={p.color} size={52} label={false} />
+                      <span>
+                        <span className="block font-display text-2xl leading-tight">{p.name}</span>
+                        <span className="text-soft">{p.note}</span>
+                      </span>
                     </button>
                   </form>
                 </li>
