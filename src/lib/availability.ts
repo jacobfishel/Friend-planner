@@ -185,3 +185,9 @@ export function pickDistinct(windows: TripWindow[], count: number): TripWindow[]
   }
   return picked;
 }
+
+/** Each day's statuses keyed by date, ready to send to the calendar. */
+export function dayMap(people: Person[], from: string, to: string, zone: string): Record<string, Status[]> {
+  if (!people.length || to < from) return {};
+  return Object.fromEntries(dayStatuses(people, from, to, zone).map((d) => [d.date, d.statuses]));
+}

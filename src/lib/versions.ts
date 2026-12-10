@@ -17,6 +17,20 @@ export const REPO = "https://github.com/jacobfishel/Friend-planner";
 
 export const versions: Version[] = [
   {
+    number: 8,
+    date: "2026-12-09",
+    title: "Two months at a glance",
+    changes: [
+      "When shows two months side by side, with bigger days. The arrows step a month at a time, up to six months ahead.",
+      "Tap a day to see who's free, at work or busy right under it, with a button to plan that day.",
+      "New plan has the same calendar: tap the first day, then the last. Days are colored by who's free.",
+      "Pages keep themselves up to date, so when a friend changes their work hours you see it without reloading.",
+      "On a phone, swipe left from When to get to Plans, and right to come back.",
+      "Your work hours show on your page as saved, with a Remove button, like days away.",
+      "A Do not push button. Please don't push it.",
+    ],
+  },
+  {
     number: 7,
     date: "2026-12-09",
     title: "All-day plans count",

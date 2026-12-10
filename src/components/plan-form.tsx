@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { createPlan } from "@/app/actions";
+import { DatePicker, type DayMap } from "./calendar";
 import { Form, Submit } from "./client";
 
 type Initial = {
@@ -9,13 +10,15 @@ type Initial = {
   found?: { name: string; lat: string; lng: string; source: string };
 };
 
-export function PlanForm({ groupId, initial, trails }: {
+export function PlanForm({ groupId, initial, trails, calendar }: {
   groupId: string; initial: Initial; trails: { slug: string; name: string; region: string }[];
+  calendar: { months: string[]; today: string; days: DayMap; total: number };
 }) {
   const [kind, setKind] = useState(initial.kind);
+  const [[start, end], setDates] = useState([initial.start, initial.end || initial.start]);
   const trip = kind === "trip";
   return (
-    <Form action={createPlan} className="max-w-xl space-y-6">
+    <Form action={createPlan} className="max-w-3xl space-y-6">
       <input type="hidden" name="group" value={groupId} />
       <fieldset className="flex">
         <legend className="sr-only">Kind of plan</legend>
@@ -28,17 +31,22 @@ export function PlanForm({ groupId, initial, trails }: {
       </fieldset>
       <label className="block"><span className="label">Name</span>
         <input name="title" required maxLength={80} defaultValue={initial.title} className="field" /></label>
-      <div className="grid grid-cols-2 gap-4">
-        <label><span className="label">{trip ? "First day" : "Date"}</span>
-          <input type="date" name="start" required defaultValue={initial.start} className="field" /></label>
-        {trip ? (
-          <label key="end"><span className="label">Last day</span>
-            <input type="date" name="end" required defaultValue={initial.end} className="field" /></label>
-        ) : (
-          <label key="time"><span className="label">Time</span>
-            <input type="time" name="time" defaultValue={initial.time} className="field" /></label>
-        )}
+      <div>
+        <span className="label">{trip ? "Days" : "Day"}</span>
+        <input type="hidden" name="start" value={start} />
+        <input type="hidden" name="end" value={trip ? end : start} />
+        <DatePicker
+          {...calendar}
+          range={trip}
+          start={start}
+          end={trip ? end : start}
+          onChange={(a, b) => setDates([a, b])}
+        />
       </div>
+      {!trip && (
+        <label className="block max-w-[12rem]"><span className="label">Time</span>
+          <input type="time" name="time" defaultValue={initial.time} className="field" /></label>
+      )}
       {trip && (initial.found ? (
         <div>
           <span className="label">Trail</span>

@@ -233,6 +233,10 @@ export const setMyHours = async (_: Result, f: FormData) =>
     ]);
   });
 
+/** Clears your own hours, so your group's default applies again. */
+export const removeMyHours = async () =>
+  save((q, me) => q("update app.profiles set schedule = null where id = $1 returning id", [me]), "Removed");
+
 export const addDayMark = async (_: Result, f: FormData) =>
   save((q, me) => {
     const start = date(f, "start");

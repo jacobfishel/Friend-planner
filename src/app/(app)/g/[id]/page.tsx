@@ -3,13 +3,15 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { CalendarRefresh } from "@/components/client";
 import { CoverArt } from "@/components/cover";
-import { addDays, dayStatuses } from "@/lib/availability";
+import { Legend, WhenCalendar } from "@/components/calendar";
+import { DoNotPush } from "@/components/do-not-push";
+import { dayMap } from "@/lib/availability";
 import { requireMe } from "@/lib/auth";
 import { getGroup, getPeople, myGroups } from "@/lib/data";
-import { count, listNames, shortDate, today } from "@/lib/format";
+import { count, listNames, today } from "@/lib/format";
 
-/** How many months ahead the calendar goes. */
-const MONTHS = 4;
+/** How many months ahead the calendar goes. Two show at a time. */
+const MONTHS = 6;
 
 type Change = Record<string, string | number | null>;
 
@@ -24,7 +26,7 @@ export default async function When({ params, searchParams }: PageProps<"/g/[id]"
   // Site admins can manage any group, but only members see schedules.
   if (!group.isMember) redirect(`/g/${id}/people`);
 
-  const offset = Math.min(MONTHS - 1, Math.max(0, Math.trunc(Number(query.month)) || 0));
+  const offset = Math.min(MONTHS - 2, Math.max(0, Math.trunc(Number(query.month)) || 0));
   const skipped = new Set(
     String(query.without ?? "").split(",").filter((x) => group.members.some((m) => m.id === x)),
   );
@@ -43,17 +45,13 @@ export default async function When({ params, searchParams }: PageProps<"/g/[id]"
   };
 
   const now = today(me.timezone);
-  const month = DateTime.fromISO(now, { zone: "utc", locale: "en-US" }).startOf("month").plus({ months: offset });
-  const first = month.toISODate()!;
-  const last = month.endOf("month").toISODate()!;
-  const from = first < now ? now : first;
-  const free = new Map(
-    people.length
-      ? dayStatuses(people, from, addDays(last, 1), me.timezone).map((d) => [d.date, d.statuses.filter((s) => s === "free").length])
-      : [],
-  );
-  const allFree = [...free].filter(([date, n]) => date <= last && n === people.length).length;
+  const first = DateTime.fromISO(now, { zone: "utc" }).startOf("month").plus({ months: offset });
+  const months = [first, first.plus({ months: 1 })].map((m) => m.toISODate()!);
+  const last = first.plus({ months: 1 }).endOf("month").toISODate()!;
+  const days = dayMap(people, months[0] < now ? now : months[0], last, me.timezone);
+  const allFree = Object.values(days).filter((s) => s.every((x) => x === "free")).length;
   const missing = group.members.filter((m) => !m.connected && !skipped.has(m.id));
+  const shown = group.members.filter((m) => !skipped.has(m.id)).map((m) => ({ name: m.name, color: m.color }));
 
   return (
     <div className="rise">
@@ -61,7 +59,7 @@ export default async function When({ params, searchParams }: PageProps<"/g/[id]"
       <section className="relative overflow-hidden rounded-[1.25rem] bg-forest text-white">
         <CoverArt motif="calm" seed="when" width={1600} className="absolute inset-0 size-full" />
         <div className="absolute inset-0 bg-gradient-to-t from-[#1f2a24]/75 via-[#1f2a24]/25 to-transparent" />
-        <div className="relative flex min-h-44 flex-col justify-end p-5 md:min-h-56 md:p-8">
+        <div className="relative flex min-h-40 flex-col justify-end p-5 md:min-h-52 md:p-8">
           <p className="text-sm font-medium text-white/85">
             {groups.length > 1 ? "Your groups" : "Your group"}
           </p>
@@ -79,72 +77,7 @@ export default async function When({ params, searchParams }: PageProps<"/g/[id]"
 
       {group.members.some((m) => m.stale) && <div className="mt-4"><CalendarRefresh groupId={id} /></div>}
 
-      <div className="mt-6 grid items-start gap-8 lg:grid-cols-[1fr_17rem]">
-      <section className="card p-4 md:p-6" aria-labelledby="month">
-        <div className="flex items-center justify-between gap-2">
-          <div>
-            <h2 id="month">{month.toFormat("LLLL yyyy")}</h2>
-            <p className="text-sm text-soft">
-              {people.length
-                ? allFree
-                  ? `${count(allFree, "day")} when ${people.length === 1 ? "you're" : "everyone is"} free`
-                  : "No days when everyone is free"
-                : "Pick at least one person below"}
-            </p>
-          </div>
-          <div className="flex gap-1">
-            <MonthLink href={offset > 0 ? link({ month: offset - 1 || null }) : undefined} label="Earlier month" d="M15 5l-7 7 7 7" />
-            <MonthLink href={offset < MONTHS - 1 ? link({ month: offset + 1 }) : undefined} label="Later month" d="M9 5l7 7-7 7" />
-          </div>
-        </div>
-
-        <div className="mt-4 grid grid-cols-7 gap-1 text-center md:gap-2">
-          {["S", "M", "T", "W", "T", "F", "S"].map((d, i) => (
-            <span key={i} className="pb-1 text-xs font-semibold text-soft">{d}</span>
-          ))}
-          {Array.from({ length: month.weekday % 7 }, (_, i) => <span key={`pad${i}`} />)}
-          {Array.from({ length: month.daysInMonth! }, (_, i) => {
-            const date = month.plus({ days: i }).toISODate()!;
-            const n = free.get(date);
-            const isToday = date === now;
-            const ring = isToday ? "ring-2 ring-ink ring-offset-2 ring-offset-panel" : "";
-            if (n === undefined)
-              return (
-                <span key={date} className={`grid aspect-square place-items-center rounded-xl text-soft/50 ${ring}`}>{i + 1}</span>
-              );
-            const everyone = n === people.length;
-            const label = `${shortDate(date)}: ${everyone ? "everyone is free" : `${n} of ${people.length} free`}`;
-            return (
-              <Link
-                key={date}
-                href={`/g/${id}/plans/new?start=${date}&end=${date}`}
-                aria-label={`${label}. Plan something`}
-                title={label}
-                className={`relative grid aspect-square place-items-center rounded-xl text-[0.9375rem] transition-transform duration-300 hover:scale-105 ${ring} ${
-                  everyone
-                    ? "bg-free font-semibold text-on-free"
-                    : n
-                      ? "bg-[var(--free-some)] text-ink"
-                      : "bg-[var(--free-none)] text-soft"
-                }`}
-              >
-                {i + 1}
-                {!everyone && n > 0 && (
-                  <span className="absolute right-1 bottom-0.5 text-[0.625rem] leading-none text-soft md:right-1.5 md:bottom-1 md:text-xs">{n}/{people.length}</span>
-                )}
-              </Link>
-            );
-          })}
-        </div>
-
-        <div className="mt-4 flex flex-wrap gap-x-5 gap-y-1 text-sm text-soft">
-          <span className="flex items-center gap-2"><i className="size-3.5 rounded bg-free" />Everyone free</span>
-          <span className="flex items-center gap-2"><i className="size-3.5 rounded bg-[var(--free-some)]" />Some free</span>
-          <span className="flex items-center gap-2"><i className="size-3.5 rounded bg-[var(--free-none)]" />Nobody free</span>
-        </div>
-      </section>
-
-      <section className="lg:pt-2">
+      <section className="mt-6">
         <h2 className="eyebrow">Who&apos;s coming</h2>
         <ul className="mt-3 flex flex-wrap gap-2">
           {group.members.map((m) => {
@@ -175,7 +108,29 @@ export default async function When({ params, searchParams }: PageProps<"/g/[id]"
         )}
         <Link href={`/g/${id}/people`} className="textlink mt-3 inline-flex min-h-11 items-center text-sm">Invite friends or manage the group</Link>
       </section>
-      </div>
+
+      <section className="card mt-6 p-4 md:p-7" aria-labelledby="when-free">
+        <div className="flex items-start justify-between gap-2">
+          <div>
+            <h2 id="when-free">When everyone is free</h2>
+            <p className="text-sm text-soft">
+              {people.length
+                ? `${allFree ? `${count(allFree, "day")} when ${people.length === 1 ? "you're" : "everyone is"} free.` : "No days when everyone is free."} Tap a day to see who's free.`
+                : "Pick at least one person above."}
+            </p>
+          </div>
+          <div className="flex shrink-0 gap-1">
+            <MonthLink href={offset > 0 ? link({ month: offset - 1 || null }) : undefined} label="Earlier month" d="M15 5l-7 7 7 7" />
+            <MonthLink href={offset < MONTHS - 2 ? link({ month: offset + 1 }) : undefined} label="Later month" d="M9 5l7 7-7 7" />
+          </div>
+        </div>
+        <div className="mt-5">
+          <WhenCalendar months={months} today={now} days={days} people={shown} groupId={id} />
+        </div>
+        <div className="mt-6"><Legend /></div>
+      </section>
+
+      <div className="mt-14 flex justify-center"><DoNotPush /></div>
     </div>
   );
 }

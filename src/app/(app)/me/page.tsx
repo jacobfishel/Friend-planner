@@ -1,13 +1,13 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { addDayMark, addFeed, removeCalendar, removeDayMark, setMyHours, signOut, updateProfile } from "@/app/actions";
+import { addDayMark, addFeed, removeCalendar, removeDayMark, removeMyHours, setMyHours, signOut, updateProfile } from "@/app/actions";
 import { ConfirmSubmit, Form, InstallButton, Submit, ThemeToggle } from "@/components/client";
 import { ScheduleFields } from "@/components/schedule-fields";
 import { requireMe } from "@/lib/auth";
 import { googleReady, isPreview } from "@/lib/config";
 import { isUuid } from "@/lib/data";
 import { asUser } from "@/lib/db";
-import { range, today, ZONES } from "@/lib/format";
+import { describeSchedule, range, today, ZONES } from "@/lib/format";
 
 export const metadata: Metadata = { title: "You" };
 
@@ -101,9 +101,25 @@ export default async function You({ searchParams }: PageProps<"/me">) {
         <section>
           <h2>Work hours</h2>
           <p className="mt-2 mb-4 text-soft">Blocked off every week, so you don&apos;t have to put work on your calendar. Night shifts are fine.</p>
-          <Form action={setMyHours} className="space-y-4">
+          <ul className="mb-5">
+            {me.schedule ? (
+              <li className="rule flex items-center justify-between gap-4 py-1">
+                <span>
+                  {describeSchedule(me.schedule)}
+                  {me.schedule.days.length > 0 && <span className="text-soft"> at work</span>}
+                </span>
+                <Form action={removeMyHours}>
+                  <Submit className="textlink min-h-11">Remove</Submit>
+                </Form>
+              </li>
+            ) : (
+              <li className="rule py-3 text-soft">No hours of your own yet, so your group&apos;s default hours count.</li>
+            )}
+          </ul>
+          {/* Keyed on what's saved, so the form follows changes made here or on another device. */}
+          <Form key={JSON.stringify(me.schedule)} action={setMyHours} className="space-y-4">
             <ScheduleFields value={me.schedule} defaultLabel="Use my group's default" />
-            <Submit>Save work hours</Submit>
+            <Submit className={me.schedule ? "btn btn-quiet" : "btn"}>{me.schedule ? "Change work hours" : "Save work hours"}</Submit>
           </Form>
         </section>
 

@@ -150,6 +150,26 @@
 
 @keyframes rise { from { opacity: 0; transform: translateY(10px); } }
 
+/* A day's details opening under its week. */
+.drop { animation: drop 380ms cubic-bezier(.22,1,.36,1) both; transform-origin: top; }
+@keyframes drop { from { opacity: 0; transform: translateY(-6px) scaleY(.96); } }
+
+/* Swiping between When and Plans on a phone. */
+[data-slide="left"] main > * { animation: slide-left 420ms cubic-bezier(.22,1,.36,1) both; }
+[data-slide="right"] main > * { animation: slide-right 420ms cubic-bezier(.22,1,.36,1) both; }
+@keyframes slide-left { from { opacity: 0; transform: translateX(48px); } }
+@keyframes slide-right { from { opacity: 0; transform: translateX(-48px); } }
+
+/* The cat that guards the button. */
+.tumble { animation: tumble 700ms cubic-bezier(.2,.9,.3,1) both; }
+@keyframes tumble { to { transform: rotate(720deg); } }
+.cat-walk { animation: cat-bob 260ms ease-in-out infinite alternate; }
+@keyframes cat-bob { to { translate: 0 -4px; } }
+.cat-tail { transform-origin: 22px 70px; animation: cat-tail 900ms ease-in-out infinite alternate; }
+@keyframes cat-tail { from { transform: rotate(-8deg); } to { transform: rotate(10deg); } }
+.cat-paw { transform: rotate(-60deg); transition: transform 140ms cubic-bezier(.3,1.6,.5,1); }
+.cat-paw-swat { transform: rotate(18deg); }
+
 .leaflet-container { background: #e6e9df !important; font-family: var(--font-sans) !important; border-radius: var(--radius-card); }
 
 @media (prefers-reduced-motion: reduce) {
