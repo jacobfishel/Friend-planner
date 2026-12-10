@@ -30,7 +30,7 @@ export const versions: Version[] = [
       "A Do not push button. Please don't push it.",
       "Everyone is now a little animated anime guy instead of a name. Hover or tap one to see who it is.",
     ],
-    commit: "035bfa1b75b2446fb640c164be912d9b82cf7640",
+    commit: "fc2a1314995d143eb612cab08a48b2f8655b139a",
   },
   {
     number: 7,
