@@ -32,7 +32,7 @@ export const versions: Version[] = [
       "A Kiss button next to everyone's faces: one of the crew flies in, blows you a kiss and makes a finger heart.",
       "A Japanese look: washi-paper colors, a red hanko-seal logo, Japanese fonts, a Mt. Fuji and torii header with falling cherry petals, and いつ and 予定 on the tabs.",
     ],
-    commit: "86c6b68585cdec1267bb06c7bd694776dc8527b2",
+    commit: "8b5e2ab8351e6c9966fd66bfc9e500c955787542",
   },
   {
     number: 7,
