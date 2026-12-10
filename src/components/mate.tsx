@@ -48,7 +48,7 @@ function lookFor(id: string, name: string): Look {
   return { skin: skins[h % skins.length], hair: hairs[(h >>> 4) % hairs.length], eyes: eyes[(h >>> 3) % eyes.length], style: (h >>> 8) % 5 };
 }
 
-export type MateProps = { id: string; name: string; color: string; size?: number; className?: string; label?: boolean };
+export type MateProps = { id: string; name: string; color: string; size?: number | string; className?: string; label?: boolean };
 
 export function Mate({ id, name, size = 36, className = "", label = true }: MateProps) {
   const h = hash(id);
@@ -149,10 +149,13 @@ export function Mate({ id, name, size = 36, className = "", label = true }: Mate
 }
 
 /** A row of characters, for lists of people. */
-export function Mates({ people, size }: { people: Omit<MateProps, "size">[]; size?: number }) {
+export function Mates({ people, size }: { people: Omit<MateProps, "size">[]; size?: number | string }) {
   return (
     <span className="inline-flex flex-wrap items-center gap-1.5">
       {people.map((p) => <Mate key={p.id} {...p} size={size} />)}
     </span>
   );
 }
+
+/** The skin color of someone's character, for drawing their hands. */
+export const skinOf = (id: string, name: string) => SKIN[lookFor(id, name).skin];

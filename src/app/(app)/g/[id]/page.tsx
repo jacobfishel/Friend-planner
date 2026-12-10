@@ -5,6 +5,7 @@ import { CalendarRefresh } from "@/components/client";
 import { CoverArt } from "@/components/cover";
 import { Legend, WhenCalendar } from "@/components/calendar";
 import { DoNotPush } from "@/components/do-not-push";
+import { KissButton } from "@/components/kiss";
 import { Mate, Mates } from "@/components/mate";
 import { dayMap } from "@/lib/availability";
 import { requireMe } from "@/lib/auth";
@@ -80,7 +81,7 @@ export default async function When({ params, searchParams }: PageProps<"/g/[id]"
 
       <section className="mt-6">
         <h2 className="eyebrow">Who&apos;s coming</h2>
-        <ul className="mt-3 flex flex-wrap gap-2">
+        <ul className="mt-3 flex flex-wrap items-center gap-2">
           {group.members.map((m) => {
             const on = !skipped.has(m.id);
             return (
@@ -100,6 +101,7 @@ export default async function When({ params, searchParams }: PageProps<"/g/[id]"
               </li>
             );
           })}
+          <li><KissButton people={group.members.map((m) => ({ id: m.id, name: m.name, color: m.color }))} /></li>
         </ul>
         {missing.length > 0 && (
           <p className="mt-3 flex max-w-xl flex-wrap items-center gap-x-1.5 text-sm text-soft">

@@ -193,3 +193,44 @@
   opacity: 0; transition: opacity 200ms, translate 200ms;
 }
 .named:is(:hover, :focus-visible, :active)::after, .mate.named:focus::after { opacity: 1; translate: -50% 0; }
+
+/* A friend flies in, grows, blows a kiss, then makes a finger heart. 3.9s in all. */
+.kiss-glow { background: radial-gradient(circle at 50% 50%, rgb(246 213 220 / .55), transparent 60%); animation: kiss-glow 3.9s ease both; }
+@keyframes kiss-glow { 0%, 100% { opacity: 0; } 20%, 85% { opacity: 1; } }
+.kiss-trip { animation: kiss-trip 3.9s cubic-bezier(.22,1,.36,1) both; }
+@keyframes kiss-trip {
+  0% { transform: translate(var(--dx), var(--dy)) scale(.12) rotate(-25deg); opacity: 0; }
+  6% { opacity: 1; }
+  20% { transform: translate(0, 0) scale(1) rotate(4deg); }
+  25% { transform: scale(.97) rotate(0deg); }
+  33% { transform: scale(1.08) translateY(-2%); }
+  40% { transform: scale(1); }
+  85% { transform: scale(1) rotate(0deg); opacity: 1; }
+  100% { transform: translate(0, -60vh) scale(.5) rotate(15deg); opacity: 0; }
+}
+.kiss-pucker { opacity: 0; animation: kiss-pucker 3.9s step-end both; }
+@keyframes kiss-pucker { 0% { opacity: 0; } 24% { opacity: 1; } 50% { opacity: 0; } }
+.kiss-heart { width: 14%; left: 45%; top: 72%; opacity: 0; animation: kiss-heart 1.3s ease-out both; }
+.kiss-heart-0 { animation-delay: 1.05s; }
+.kiss-heart-1 { animation-delay: 1.3s; width: 10%; }
+.kiss-heart-2 { animation-delay: 1.55s; width: 17%; }
+@keyframes kiss-heart {
+  0% { opacity: 0; transform: translate(0, 0) scale(.3); }
+  20% { opacity: 1; transform: translate(10%, -60%) scale(1.1); }
+  100% { opacity: 0; transform: translate(120%, -380%) scale(1.4) rotate(18deg); }
+}
+.kiss-hand { opacity: 0; transform-origin: 30% 90%; animation: kiss-hand 3.9s cubic-bezier(.3,1.5,.5,1) both; }
+@keyframes kiss-hand {
+  0%, 48% { opacity: 0; transform: scale(0) rotate(-30deg); }
+  56% { opacity: 1; transform: scale(1.1) rotate(6deg); }
+  60%, 85% { opacity: 1; transform: scale(1) rotate(0deg); }
+  100% { opacity: 0; transform: scale(1); }
+}
+.kiss-mini { transform-box: fill-box; transform-origin: center bottom; animation: kiss-mini 3.9s ease both; }
+@keyframes kiss-mini {
+  0%, 56% { transform: scale(0); }
+  62% { transform: scale(1.5); }
+  66%, 72%, 78% { transform: scale(1); }
+  69%, 75% { transform: scale(1.3); }
+  100% { transform: scale(1); }
+}

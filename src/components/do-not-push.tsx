@@ -84,14 +84,14 @@ export function DoNotPush() {
       ref={button}
       type="button"
       onClick={push}
-      aria-label={pushes ? `Do not push (pushed ${pushes} ${pushes === 1 ? "time" : "times"})` : "Do not push"}
+      aria-label={pushes ? `Cheese (pushed ${pushes} ${pushes === 1 ? "time" : "times"})` : "Cheese"}
       style={spot ? { position: "fixed", left: spot.x, top: spot.y, zIndex: 60 } : undefined}
       className={`inline-flex min-h-12 items-center gap-2 rounded-full bg-alarm px-6 font-semibold text-white shadow-[0_6px_0_rgb(0_0_0/0.18)] active:translate-y-0.5 active:shadow-[0_3px_0_rgb(0_0_0/0.18)] ${
         flying ? "tumble transition-[left,top] duration-700 ease-[cubic-bezier(.2,.9,.3,1.2)]" : ""
       }`}
     >
       <svg viewBox="0 0 24 24" className="size-5 fill-current" aria-hidden="true"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm-6 9h12v2H6z" /></svg>
-      Do not push
+      Cheese
     </button>
   );
 
