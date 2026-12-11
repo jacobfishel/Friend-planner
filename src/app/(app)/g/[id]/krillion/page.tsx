@@ -1,10 +1,12 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { KrillionGame } from "@/components/krillion/game";
 import { FishArt } from "@/components/krillion/fish-art";
 import { Mate } from "@/components/mate";
 import { requireMe } from "@/lib/auth";
 import { getGroup, getKrillionBoard } from "@/lib/data";
-import { FISH, RARITY_COLOR, fishById, oneIn, percent } from "@/lib/krillion";
+import { FISH, RARITY_COLOR, fishById, formatKg, oneIn, percent } from "@/lib/krillion";
+import { answerCount, questionCount } from "@/lib/krillion-bank";
 
 export const metadata: Metadata = { title: "Krillion" };
 
@@ -22,7 +24,11 @@ export default async function Krillion({ params }: PageProps<"/g/[id]/krillion">
         <p className="text-soft">Give a rare answer, cast deep, and reel in something legendary.</p>
       </div>
 
-      <KrillionGame me={{ id: me.id, name: me.display_name, color: me.color }} canSave={board !== null} />
+      <KrillionGame me={{ id: me.id, name: me.display_name, color: me.color }} canSave={board !== null} bankHref={`/g/${id}/krillion/questions`} />
+      <p className="mt-2 text-sm text-soft">
+        {questionCount.toLocaleString("en-US")} questions and {answerCount.toLocaleString("en-US")} answers, each with how rare it is.{" "}
+        <Link href={`/g/${id}/krillion/questions`} className="textlink">Browse the question bank</Link>
+      </p>
 
       <section className="mt-8">
         <h2 className="eyebrow mb-3">Leaderboard</h2>
@@ -39,7 +45,7 @@ export default async function Krillion({ params }: PageProps<"/g/[id]/krillion">
                     <span className="block font-semibold">{person.name}{person.id === me.id && <span className="font-normal text-soft"> (you)</span>}</span>
                     <span className="block text-sm text-soft">
                       {fish ? (
-                        <>Rarest: <b style={{ color: RARITY_COLOR[fish.rarity] }}>{fish.name}</b>, {percent(fish.odds)}</>
+                        <>Rarest: <b style={{ color: RARITY_COLOR[fish.rarity] }}>{fish.name}</b>{a.rarest?.kg ? `, ${formatKg(a.rarest.kg)}` : ""}, {percent(fish.odds)}</>
                       ) : "No catches yet"}
                     </span>
                   </span>
@@ -68,6 +74,7 @@ export default async function Krillion({ params }: PageProps<"/g/[id]/krillion">
               <span className="mt-1 font-semibold leading-tight">{f.name}</span>
               <span className="text-xs font-semibold tracking-wide uppercase" style={{ color: RARITY_COLOR[f.rarity] }}>{f.rarity}</span>
               <span className="text-xs text-soft">{percent(f.odds)} · {oneIn(f.odds)} · {f.coins.toLocaleString("en-US")} coins</span>
+              <span className="text-xs text-soft">{formatKg(f.kg[0])} to {formatKg(f.kg[1])}</span>
               {caught.has(f.id) && <span className="mt-0.5 text-[0.65rem] text-forest">Someone’s best catch</span>}
             </li>
           ))}

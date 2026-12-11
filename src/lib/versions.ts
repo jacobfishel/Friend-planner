@@ -18,11 +18,16 @@ export const REPO = "https://github.com/jacobfishel/Friend-planner";
 export const versions: Version[] = [
   {
     number: 9,
-    date: "2026-12-09",
+    date: "2026-12-10",
     title: "Smooth swiping, and Krillion",
     changes: [
-      "A new Krillion tab: a trivia fishing game. Pick a question and answer it; the rarer your answer, the deeper the lure sinks, through the sunlight, twilight and midnight zones down to the trench.",
-      "Twitch the reel to get the fish interested until one bites, then wind it in. When the fish fights, let go or the line snaps.",
+      "A new Krillion tab: a trivia fishing game. Each round asks an easy, random question, like something you'd find in a fridge or a city in California; the rarer your answer, the deeper the lure sinks, through the sunlight, twilight and midnight zones down to the trench.",
+      "Answers that are close enough count: typos, the start of a name, or one word of it. A right answer that isn't on the list still counts when Wikipedia says it fits, with its rarity worked out the same way.",
+      "Every answer has a rarity, estimated from how well known it is, and a question bank page lists them all with their percentages.",
+      "Tap Twitch and the lure darts up, then flutters back down. Fish nibble first; when one really bites, the button turns into the reel: spin it hard to set the hook.",
+      "A hooked fish has energy. When it fights, let go and the drag lets line out to tire it; keep reeling and the line snaps. Every fish has a weight, with trophy sizes.",
+      "Real physics: the boat floats on the waves, the lure is thrown and splashes down with spray and ripples, the line hangs and sinks, the rod springs, and a landed fish leaps out of the water.",
+      "A sunset sea, light dancing under the surface, bubbles, and drifting specks in the deep.",
       "Fifteen fish from common to mythic, down to a 0.1% chance. Deeper casts make rare fish likelier, and rarer fish glow, shimmer and sparkle.",
       "Catches earn coins that stay with your account. Everyone in the group can see each other's coins and rarest catch on the leaderboard.",
       "Swiping between tabs on a phone follows your finger exactly, then glides the page off and the other tab in from the side.",

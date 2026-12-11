@@ -134,7 +134,7 @@ export async function getPlans(groupId: string) {
   );
 }
 
-export type Angler = { id: string; coins: number; catches: number; rarest: { fish: string; odds: number } | null };
+export type Angler = { id: string; coins: number; catches: number; rarest: { fish: string; odds: number; kg: number | null } | null };
 
 /**
  * Everyone's Krillion coins and rarest catch. Null when the hosted database
@@ -145,10 +145,11 @@ export async function getKrillionBoard(group: Group): Promise<Angler[] | null> {
   const ids = JSON.stringify(group.members.map((m) => m.id));
   try {
     const rows = await asUser(me.id, (q) =>
-      q<{ user_id: string; coins: number; catches: number; fish: string | null; odds: string | null }>(
+      q<{ user_id: string; coins: number; catches: number; fish: string | null; odds: string | null; kg: string | null }>(
         `select user_id, sum(coins)::int as coins, count(*)::int as catches,
                 (array_agg(fish order by odds, caught_at))[1] as fish,
-                min(odds)::text as odds
+                min(odds)::text as odds,
+                (array_agg(kg order by odds, kg desc nulls last, caught_at))[1]::text as kg
          from app.catches
          where user_id in (select jsonb_array_elements_text($1::jsonb)::uuid)
          group by user_id`,
@@ -161,7 +162,7 @@ export async function getKrillionBoard(group: Group): Promise<Angler[] | null> {
         id: m.id,
         coins: r?.coins ?? 0,
         catches: r?.catches ?? 0,
-        rarest: r?.fish ? { fish: r.fish, odds: Number(r.odds) } : null,
+        rarest: r?.fish ? { fish: r.fish, odds: Number(r.odds), kg: r.kg === null ? null : Number(r.kg) } : null,
       };
     });
   } catch (error) {

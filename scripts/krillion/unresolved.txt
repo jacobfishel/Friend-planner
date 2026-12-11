@@ -1,0 +1,429 @@
+Abbotsford	ambiguous
+Abilene	ambiguous
+Ahool	missing
+Akita	ambiguous
+Albany	ambiguous
+Allen	ambiguous
+Amarillo	ambiguous
+Angel hair	ambiguous
+Angelfish	ambiguous
+Antarctic Desert	missing
+Anthony Edwards	ambiguous
+Aquamarine	ambiguous
+Arigato	ambiguous
+AriZona Beverages	missing
+Arizona Diamondbacks	missing
+Arlington	ambiguous
+Atlanta Braves	missing
+Atlanta Hawks	missing
+Auger	ambiguous
+Augusta	ambiguous
+Austin	ambiguous
+Awl	ambiguous
+Baka	ambiguous
+Baku (folklore)	missing
+Baltimore Orioles	missing
+Banff	ambiguous
+Banzai	ambiguous
+Barstow	ambiguous
+Basin (geography)	missing
+Bass	ambiguous
+Bathroom exhaust fan	missing
+Beaumont	ambiguous
+Bellevue	ambiguous
+Bend	ambiguous
+Berkeley	ambiguous
+Bismarck	ambiguous
+Black Friday	ambiguous
+Blackbird	ambiguous
+Blender	ambiguous
+Blobfish	ambiguous
+Block	ambiguous
+Bloomington	ambiguous
+Bluegrass	ambiguous
+Bluff (topography)	missing
+Boa Vista	ambiguous
+Bojangles	ambiguous
+Boston Red Sox	missing
+Breeze	ambiguous
+Brest	ambiguous
+Brooklyn Nets	missing
+Broome	ambiguous
+Brownie	ambiguous
+Brownie sundae	missing
+Brownsville	ambiguous
+Burbank	ambiguous
+Burlington	ambiguous
+Cabinet	ambiguous
+Cable car	ambiguous
+Canary	ambiguous
+Cardigan	ambiguous
+Carlsbad	ambiguous
+Cartagena	ambiguous
+Cary	ambiguous
+Catalina Island	ambiguous
+Celebration	ambiguous
+Cha-cha	ambiguous
+Chai	ambiguous
+Chandler	ambiguous
+Charleston	ambiguous
+Charlotte Hornets	missing
+Chesapeake	ambiguous
+Chibi	ambiguous
+Chicago Cubs	missing
+Chicago White Sox	missing
+Chico	ambiguous
+Chris Evans	ambiguous
+Cincinnati Reds	missing
+Ciudad Juárez, Veracruz	missing
+Clarksville	ambiguous
+Clearwater	ambiguous
+Cleveland Cavaliers	missing
+Cleveland Guardians	missing
+Coach	ambiguous
+Cobbler	ambiguous
+Coffee cake	ambiguous
+Collecting stamps	missing
+College Station	ambiguous
+Colorado Rockies	missing
+Columbia	ambiguous
+Compton	ambiguous
+Concord	ambiguous
+Conroe	ambiguous
+Copperhead	ambiguous
+Córdoba	ambiguous
+Corona	ambiguous
+Coronado	ambiguous
+Corpus Christi	ambiguous
+Counselor	ambiguous
+Cumin lamb	missing
+Daijoubu	missing
+Daisy	ambiguous
+Dallas Mavericks	missing
+Davenport	ambiguous
+Davis	ambiguous
+Denton	ambiguous
+Denver Nuggets	missing
+Destin	ambiguous
+Detroit Pistons	missing
+Detroit Tigers	missing
+Disco (dance)	missing
+Donkey foal	missing
+Dosa	ambiguous
+Downey	ambiguous
+Dread	ambiguous
+Durham	ambiguous
+Eburnean	ambiguous
+Edinburg	ambiguous
+Elation	ambiguous
+Elk Grove	ambiguous
+Elmira	ambiguous
+Escondido	ambiguous
+Eugene	ambiguous
+Eureka	ambiguous
+Evanston	ambiguous
+Everett	ambiguous
+Excitement	ambiguous
+Fantasy football	ambiguous
+Fargo	ambiguous
+Fayetteville	ambiguous
+Flagstaff	ambiguous
+Flan	ambiguous
+Fontana	ambiguous
+Fredericksburg	ambiguous
+Fremont	ambiguous
+Frisco	ambiguous
+Fruit fly	ambiguous
+Fullerton	ambiguous
+Gaeng som	missing
+Gainesville	ambiguous
+Garden Grove	ambiguous
+Gary	ambiguous
+Gemelli	ambiguous
+Georgetown	ambiguous
+Georgia	ambiguous
+Gilbert	ambiguous
+Glendale	ambiguous
+Goat kid	missing
+Gochisousama	missing
+Gold Coast	ambiguous
+Goldfinch	ambiguous
+Greek drachma	ambiguous
+Green Bay	ambiguous
+Grout float	missing
+Hai	ambiguous
+Hairspray	ambiguous
+Halifax	ambiguous
+Hamilton	ambiguous
+Haval	ambiguous
+Hayward	ambiguous
+Hemisphere	ambiguous
+Hempstead	ambiguous
+Hen	ambiguous
+Henderson	ambiguous
+Hoddeok	missing
+Hollywood	ambiguous
+Homestead	ambiguous
+Honcho	ambiguous
+Hongqi	ambiguous
+Housekeeper	ambiguous
+Houston Astros	missing
+Houston Rockets	missing
+Hush puppies	ambiguous
+Ichthyosaur	ambiguous
+Iie	missing
+Inc.	ambiguous
+Indiana Pacers	missing
+Indio	ambiguous
+Inglewood	ambiguous
+Inu	ambiguous
+Irvine	ambiguous
+Irving	ambiguous
+Ise	ambiguous
+Issey Miyake (company)	missing
+Ithaca	ambiguous
+Jackson	ambiguous
+Jamba (juice company)	missing
+João Pessoa	ambiguous
+Joliet	ambiguous
+June bug	ambiguous
+Kanpai	ambiguous
+Kansas City Royals	missing
+Kare pan	missing
+Katy	ambiguous
+Kimchi bokkeum-bap	missing
+Kitchener	ambiguous
+Knoll	ambiguous
+Kōchi	ambiguous
+Kodama (folklore)	missing
+Konnichiwa	ambiguous
+La Croix	ambiguous
+Ladle	ambiguous
+Lake Forest	ambiguous
+Lake Louise	ambiguous
+Lake Placid	ambiguous
+Lakeland	ambiguous
+Lakewood	ambiguous
+Lamb	ambiguous
+Lamp	ambiguous
+Lancaster	ambiguous
+Laredo	ambiguous
+Launceston	ambiguous
+Laval	ambiguous
+Leap Day	ambiguous
+León	ambiguous
+Lewisville	ambiguous
+Lexington	ambiguous
+Lincoln	ambiguous
+Livermore	ambiguous
+Longing	ambiguous
+Longview	ambiguous
+Los Angeles Clippers	missing
+Los Angeles Dodgers	missing
+Luis Suárez	ambiguous
+Lumache	missing
+Macon	ambiguous
+Madeleine	ambiguous
+Madison	ambiguous
+Magician	ambiguous
+Málà sauce	missing
+Mandu	ambiguous
+Marfa	ambiguous
+Markham	ambiguous
+Martini	ambiguous
+Matsumoto	ambiguous
+McKinney	ambiguous
+Medford	ambiguous
+Melancholy	ambiguous
+Memphis	ambiguous
+Memphis Grizzlies	missing
+Mérida	ambiguous
+Mezze maniche	missing
+Miami Marlins	missing
+Midland	ambiguous
+Mie	ambiguous
+Milkita	missing
+Milwaukee Brewers	missing
+Milwaukee Bucks	missing
+Minnesota Timberwolves	missing
+Minnesota Twins	missing
+Miramar	ambiguous
+Mobile	ambiguous
+Molly	ambiguous
+Montauk	ambiguous
+Montgomery	ambiguous
+Moo ping	missing
+Moonstone	ambiguous
+Moor	ambiguous
+Moreno Valley	ambiguous
+Moroni	ambiguous
+Mountain View	ambiguous
+Mudslide (cocktail)	missing
+Nakama	ambiguous
+Nancy	ambiguous
+Napa	ambiguous
+Nassau	ambiguous
+Natal	ambiguous
+Neko	ambiguous
+New Orleans Pelicans	missing
+New York Mets	missing
+New York Yankees	missing
+Newark	ambiguous
+Newcastle	ambiguous
+Nikko	ambiguous
+Oakley	ambiguous
+Oceanside	ambiguous
+Off-White (brand)	missing
+Ogden	ambiguous
+Ohayo	ambiguous
+Oklahoma City Thunder	missing
+Olympia	ambiguous
+One Piece (TV series)	ambiguous
+One Tree Hill	ambiguous
+Orange	ambiguous
+Oriole	ambiguous
+Orlando Magic	missing
+Pagani	ambiguous
+Palm Bay	ambiguous
+Palm Beach	ambiguous
+Palmas	ambiguous
+Panera	ambiguous
+Pantheon	ambiguous
+Paterson	ambiguous
+PayDay (candy bar)	missing
+Pencil grip	missing
+Philadelphia 76ers	missing
+Philadelphia Phillies	missing
+Phoenix Suns	missing
+Pittsburgh Pirates	missing
+Pla kapong	ambiguous
+Plano	ambiguous
+Plate	ambiguous
+Pleasanton	ambiguous
+Pleco	ambiguous
+Pomona	ambiguous
+Pontiac	ambiguous
+Portland	ambiguous
+Portland Trail Blazers	missing
+President	ambiguous
+Providence	ambiguous
+Provo	ambiguous
+Python	ambiguous
+Quechua	ambiguous
+Rage	ambiguous
+Rambai	ambiguous
+Redding	ambiguous
+Regina	ambiguous
+Richardson	ambiguous
+Rio Branco	ambiguous
+Riverside	ambiguous
+Robin	ambiguous
+Rochester	ambiguous
+Rockford	ambiguous
+Roti (Thai)	missing
+Sacramento Kings	missing
+Saguenay	ambiguous
+Salem	ambiguous
+Salinas	ambiguous
+Salsify	ambiguous
+Salvador	ambiguous
+San Antonio Spurs	missing
+San Diego Padres	missing
+San Francisco Giants	missing
+San Jose	ambiguous
+San José	ambiguous
+San Marcos	ambiguous
+San Mateo	ambiguous
+Santa Ana	ambiguous
+Santa Barbara	ambiguous
+Santa Cruz	ambiguous
+Santa Fe	ambiguous
+Santa Rosa	ambiguous
+Santos	ambiguous
+São Luís	ambiguous
+Scrubs (TV series)	ambiguous
+Sea pig	ambiguous
+Seattle Mariners	missing
+Serenity	ambiguous
+Shells	ambiguous
+Shiba	ambiguous
+Shin	ambiguous
+Side table	missing
+Sleepy Hollow	ambiguous
+Sleet	ambiguous
+Snapper	ambiguous
+Snook	ambiguous
+Sole	ambiguous
+Sonder	ambiguous
+Sope	ambiguous
+Spaceship	ambiguous
+Sparrow	ambiguous
+Spice rack	missing
+Springfield	ambiguous
+Spritz (aperitif)	missing
+St. John's	ambiguous
+St. Louis Cardinals	missing
+Stockton	ambiguous
+Stripe	ambiguous
+Sugoi	missing
+Sukiya (restaurant)	missing
+Sumimasen	ambiguous
+Sunfish	ambiguous
+Sunfish (Centrarchidae)	missing
+Sunshine Coast	ambiguous
+Syracuse	ambiguous
+Tacoma	ambiguous
+Takayama	ambiguous
+Tank top	ambiguous
+Tanuki	ambiguous
+Tcl	ambiguous
+Teardrop	ambiguous
+Tempe	ambiguous
+Tesla	ambiguous
+Texas Rangers (baseball)|Rangers	missing
+The Woodlands	ambiguous
+The worm (dance)	missing
+Thunderbird	ambiguous
+Tikka	ambiguous
+Tile cutter	missing
+Tōgarashi	ambiguous
+Toledo	ambiguous
+Tomodachi	ambiguous
+Toronto Blue Jays	missing
+Toronto Raptors	missing
+Torrance	ambiguous
+Torta (sandwich)	missing
+Tostada	ambiguous
+Towel rack	missing
+Trenton	ambiguous
+Tripoli	ambiguous
+Tyler	ambiguous
+Uni	ambiguous
+Uni (sea urchin)	missing
+Utah Jazz	missing
+Utica	ambiguous
+Vallejo	ambiguous
+Vanity (furniture)	missing
+Ventura	ambiguous
+Victoria	ambiguous
+Vinyl collecting	missing
+Vitória	ambiguous
+Walnut Creek	ambiguous
+Washington Wizards	missing
+Watertown	ambiguous
+Wenge (color)	missing
+Where Are You!	missing
+Whistler	ambiguous
+White Plains	ambiguous
+White Russian	ambiguous
+Whittier	ambiguous
+Wichita	ambiguous
+Wilmington	ambiguous
+Wind & Fire	missing
+Windsor	ambiguous
+Worcester	ambiguous
+Xanadu (color)	missing
+Yabai	missing
+Yellowtail	ambiguous
+Yuma	ambiguous
+Zouk (dance)	missing

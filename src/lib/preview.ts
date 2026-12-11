@@ -132,15 +132,15 @@ async function seed(db: PGlite) {
 /** A few Krillion catches, so the leaderboard has something on it. */
 async function seedCatches(db: PGlite) {
   const [jacob, dario, jullian, romel] = previewPeople.map((p) => p.id);
-  const catches: [string, string, number, number, number][] = [
-    [jacob, "mackerel", 20, 6, 0], [jacob, "swordfish", 4, 55, 2], [jacob, "puffer", 10, 17, 1],
-    [dario, "sardine", 24, 5, 0], [dario, "angler", 1.5, 162, 3],
-    [jullian, "snapper", 16, 8, 0], [jullian, "squid", 9, 20, 1],
-    [romel, "bass", 8, 20, 1],
+  const catches: [string, string, number, number, number, number][] = [
+    [jacob, "mackerel", 20, 6, 0, 0.9], [jacob, "swordfish", 4, 55, 2, 141], [jacob, "puffer", 10, 17, 1, 1.2],
+    [dario, "sardine", 24, 5, 0, 0.12], [dario, "angler", 1.5, 162, 3, 4.6],
+    [jullian, "snapper", 16, 8, 0, 3.4], [jullian, "squid", 9, 20, 1, 2.1],
+    [romel, "bass", 8, 20, 1, 6.8],
   ];
-  for (const [user, fish, odds, coins, depth] of catches)
+  for (const [user, fish, odds, coins, depth, kg] of catches)
     await db.query(
-      "insert into app.catches (user_id, fish, odds, coins, depth, caught_at) values ($1, $2, $3, $4, $5, now() - interval '1 day')",
-      [user, fish, odds, coins, depth],
+      "insert into app.catches (user_id, fish, odds, coins, depth, kg, caught_at) values ($1, $2, $3, $4, $5, $6, now() - interval '1 day')",
+      [user, fish, odds, coins, depth, kg],
     );
 }

@@ -15,6 +15,8 @@ import { routeBySlug } from "@/lib/routes";
 import { encrypt } from "@/lib/secrets";
 import { syncGroup, syncOne } from "@/lib/sync";
 import { coinsFor, fishById, type AnswerTier } from "@/lib/krillion";
+import { checkAnswer, randomQuestion } from "@/lib/krillion-bank";
+import { lookupAnswer } from "@/lib/krillion-lookup";
 
 export type Result = { error?: string; ok?: string } | null;
 
@@ -363,15 +365,17 @@ export const removeItem = async (_: Result, f: FormData) =>
 // ---------------------------------------------------------------- krillion
 
 /** Saves a landed fish. The server works out the coins from the fish and the answer. */
-export async function recordCatch(fishId: string, answerTier: number): Promise<{ error?: string; total?: number }> {
+export async function recordCatch(fishId: string, answerTier: number, weight: number): Promise<{ error?: string; total?: number }> {
   const fish = fishById(String(fishId));
   const tier = Number(answerTier);
+  const kg = Number(weight);
   if (!fish || !Number.isInteger(tier) || tier < 0 || tier > 4) return { error: "That catch didn't count." };
+  if (!(kg >= fish.kg[0] && kg <= fish.kg[1])) return { error: "That catch didn't count." };
   const me = await requireMe();
   try {
     const [row] = await asUser(me.id, (q) =>
-      q<{ total: number }>("select app.record_catch($1, $2, $3, $4) as total", [
-        fish.id, fish.odds, coinsFor(fish, tier as AnswerTier), tier,
+      q<{ total: number }>("select app.record_catch($1, $2, $3, $4, $5) as total", [
+        fish.id, fish.odds, coinsFor(fish, tier as AnswerTier), tier, kg,
       ]),
     );
     refresh();
@@ -383,4 +387,18 @@ export async function recordCatch(fishId: string, answerTier: number): Promise<{
     console.error(error);
     return { error: "That catch didn't save. Try again." };
   }
+}
+
+/** A random question from the bank, avoiding the last few asked. */
+export async function newQuestion(avoid: string[]) {
+  await requireMe();
+  return randomQuestion(Array.isArray(avoid) ? avoid.slice(-30).map(String) : []);
+}
+
+/** Checks an answer against the bank, on the server so the list stays hidden. */
+export async function answerQuestion(id: string, typed: string) {
+  await requireMe();
+  const text = String(typed).slice(0, 80);
+  // Not on the list: a right answer can still count, checked on Wikipedia.
+  return checkAnswer(String(id), text) ?? (await lookupAnswer(String(id), text));
 }

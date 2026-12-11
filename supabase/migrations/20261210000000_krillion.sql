@@ -10,6 +10,8 @@ create table app.catches (
   coins int not null check (coins between 0 and 5000),
   -- How rare the answer was, 0 (common) to 4 (legendary).
   depth smallint not null check (depth between 0 and 4),
+  -- How heavy it was, in kilograms.
+  kg numeric(8, 2) check (kg > 0 and kg < 100000),
   caught_at timestamptz not null default now()
 );
 create index catches_by_user on app.catches (user_id, caught_at desc);
@@ -20,7 +22,7 @@ create policy "groupmates see catches" on app.catches for select to authenticate
 grant select on app.catches to authenticated;
 
 -- The only way to add a catch: as yourself, and not more than one every few seconds.
-create function app.record_catch(p_fish text, p_odds numeric, p_coins int, p_depth int) returns int
+create function app.record_catch(p_fish text, p_odds numeric, p_coins int, p_depth int, p_kg numeric default null) returns int
 language plpgsql security definer set search_path = '' as $$
 declare
   me uuid := auth.uid();
@@ -30,10 +32,10 @@ begin
   if exists (select 1 from app.catches where user_id = me and caught_at > now() - interval '5 seconds') then
     raise exception 'Slow down, the fish need a moment.';
   end if;
-  insert into app.catches (user_id, fish, odds, coins, depth) values (me, p_fish, p_odds, p_coins, p_depth);
+  insert into app.catches (user_id, fish, odds, coins, depth, kg) values (me, p_fish, p_odds, p_coins, p_depth, p_kg);
   select coalesce(sum(coins), 0)::int into total from app.catches where user_id = me;
   return total;
 end $$;
 
-revoke execute on function app.record_catch(text, numeric, int, int) from public;
-grant execute on function app.record_catch(text, numeric, int, int) to authenticated;
+revoke execute on function app.record_catch(text, numeric, int, int, numeric) from public;
+grant execute on function app.record_catch(text, numeric, int, int, numeric) to authenticated;

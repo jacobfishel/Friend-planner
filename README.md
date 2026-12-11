@@ -27,3 +27,5 @@ Live at https://trailmates-theta.vercel.app. Every push to `main` deploys there 
 Settings are listed in `.env.example`.
 
 Database changes live in `supabase/migrations`. Run each new file once in the Supabase SQL editor, in order, before the code that needs it goes live. Krillion needs `20261210000000_krillion.sql`; until it runs, the game still plays but coins aren't saved.
+
+Krillion's question bank (`src/data/krillion-bank.json`) is built from the answer lists in `scripts/krillion`. To change it, edit the lists, run `node scripts/krillion/fetch.mjs` to look up how well known each new answer is (Wikipedia page views and languages, saved in `scores.json`), then `node scripts/krillion/build.mjs`. Lists in `everyday.mjs` have no Wikipedia scores: their order sets the rarity. `lookups.mjs` says which Wikipedia descriptions fit each question, so the game can accept a right answer that isn't listed (checked live on Wikipedia, `src/lib/krillion-lookup.ts`).

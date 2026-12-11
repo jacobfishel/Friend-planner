@@ -30,7 +30,7 @@ export function Nav({ groups, remembered }: { groups: GroupSummary[]; remembered
     ? [
         { href: base, label: "When", jp: "いつ", icon: icons.when, on: path === base },
         { href: `${base}/plans`, label: "Plans", jp: "予定", icon: icons.plans, on: path.startsWith(`${base}/plans`) },
-        { href: `${base}/krillion`, label: "Krillion", jp: "釣り", icon: icons.fish, on: path === `${base}/krillion` },
+        { href: `${base}/krillion`, label: "Krillion", jp: "釣り", icon: icons.fish, on: path.startsWith(`${base}/krillion`) },
       ]
     : [];
 
