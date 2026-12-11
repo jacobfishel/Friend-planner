@@ -17,6 +17,14 @@ export const REPO = "https://github.com/jacobfishel/Friend-planner";
 
 export const versions: Version[] = [
   {
+    number: 11,
+    date: "2026-12-11",
+    title: "Swipe back from Jeopbllardy",
+    changes: [
+      "Swiping right on the Jeopbllardy game now goes back to Plans. The game only holds on to your finger while a fish is on the line.",
+    ],
+  },
+  {
     number: 10,
     date: "2026-12-11",
     title: "Jeopbllardy: 48 fish, sneak attacks and bigger seas",

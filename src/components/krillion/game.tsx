@@ -1139,7 +1139,8 @@ export function KrillionGame({ me, canSave, bankHref }: {
   return (
     <div
       ref={view}
-      data-noswipe
+      // Swipe between tabs works here too, except while a fish is on: then the reel needs your finger.
+      data-noswipe={phase === "ask" || phase === "caught" || phase === "snapped" ? undefined : ""}
       className="kr-view kr-wide relative overflow-clip sm:rounded-2xl"
       style={{ height: "min(calc(100svh - 7.5rem), 960px)", minHeight: 500 }}
     >
