@@ -31,6 +31,7 @@ export const versions: Version[] = [
       "More real water: sharp-crested rolling waves, sun glints, whitecaps, light shafts and shimmering light under the surface.",
       "The game fills more of the screen, edge to edge on a phone and much wider on a computer. The answer box no longer says how many answers there are.",
     ],
+    commit: "ad976b9e27ae63315946d65e9fe76ebb8b48f9a8",
   },
   {
     number: 9,
