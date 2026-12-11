@@ -35,7 +35,7 @@ export const versions: Version[] = [
       "The other tab is loaded ahead of time, so there is no blank wait after a swipe.",
       "Sideways swipes no longer scroll the page up and down at the same time.",
     ],
-    commit: "fbfc10b8175693ba7566a9db91b188fa20596a9d",
+    commit: "0033d18eb9ea7b8bbfc13ae096c26c412fa69665",
   },
   {
     number: 8,
