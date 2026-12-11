@@ -23,6 +23,7 @@ export const versions: Version[] = [
     changes: [
       "Swiping right on the Jeopbllardy game now goes back to Plans. The game only holds on to your finger while a fish is on the line.",
     ],
+    commit: "874e5a6863342c8a636c593bda9193703cce7192",
   },
   {
     number: 10,
