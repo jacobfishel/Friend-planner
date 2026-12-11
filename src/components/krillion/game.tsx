@@ -4,8 +4,8 @@ import Link from "next/link";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { answerQuestion, newQuestion, recordCatch } from "@/app/actions";
 import {
-  ANSWER_TIERS, RARITIES, RARITY_COLOR, coinsFor, formatKg, oddsAt, oneIn, percent, rollFish, rollWeight,
-  sharePercent, sizeOf, type AnswerTier, type Fish,
+  ANSWER_TIERS, FISH, RARITIES, RARITY_COLOR, formatKg, oddsAt, oneIn, payout, percent, rollFish, rollWeight,
+  sharePercent, sizeOf, streakBonus, type AnswerTier, type Fish, type FightStyle,
 } from "@/lib/krillion";
 import { Mate } from "../mate";
 import { FishArt } from "./fish-art";
@@ -80,14 +80,53 @@ type Swimmer = {
   face: number;
   interest: number;
   wx: number; wy: number; wander: number; orbit: number;
-  state: "swim" | "nibble" | "bite" | "hooked" | "flee" | "gone";
+  state: "swim" | "nibble" | "bite" | "hooked" | "hunt" | "flee" | "gone";
   nibbles: number; nibbleT: number;
   swim: string;
 };
 
 type Asked = { id: string; text: string; count: number };
 type Cast = { answer: string; tier: AnswerTier; share: number; meters: number };
-type Landed = { fish: Fish; tier: AnswerTier; coins: number; oddsHere: number; kg: number };
+type Landed = {
+  fish: Fish; tier: AnswerTier; coins: number; oddsHere: number; kg: number;
+  streak: number; perfect: boolean; isNew: boolean; found: number; ate: Fish | null;
+};
+
+/**
+ * How each kind fights: how long its runs last and how long it rests (as
+ * multiples), how hard it pulls down, how far it swings side to side, how
+ * fast a run builds, and how likely it is to fight at all.
+ */
+const STYLES: Record<FightStyle, { run: number; rest: number; pull: number; sway: number; ramp: number; chance: number }> = {
+  steady: { run: 1, rest: 1, pull: 1, sway: 0.28, ramp: 0.45, chance: 1 },
+  runner: { run: 1.6, rest: 1.1, pull: 0.7, sway: 0.42, ramp: 0.5, chance: 1 },
+  thrasher: { run: 0.45, rest: 0.55, pull: 1.1, sway: 0.18, ramp: 0.2, chance: 1 },
+  diver: { run: 1.1, rest: 1, pull: 1.9, sway: 0.12, ramp: 0.45, chance: 1 },
+  lazy: { run: 0.7, rest: 1.8, pull: 0.6, sway: 0.1, ramp: 0.6, chance: 0.3 },
+};
+/** Shapes that will eat a smaller fish on your line. */
+const HUNTERS = new Set(["shark", "hammerhead", "sword", "eel", "angler", "whale", "squid", "octopus"]);
+/** A bigger, rarer hunter for this fish, or null if nothing out-ranks it. */
+function hunterFor(prey: Fish) {
+  const rank = RARITIES.indexOf(prey.rarity);
+  const pool = FISH.filter((f) => !f.thing && HUNTERS.has(f.shape) && RARITIES.indexOf(f.rarity) > rank && f.size > prey.size && RARITIES.indexOf(f.rarity) <= rank + 2);
+  if (!pool.length) return null;
+  let roll = Math.random() * pool.reduce((a, f) => a + f.odds, 0);
+  for (const f of pool) if ((roll -= f.odds) <= 0) return f;
+  return pool[0];
+}
+/** Which fish this person has ever landed, kept on this device. */
+function discover(userId: string, fishId: string) {
+  const key = `krillion-dex-${userId}`;
+  let seen: string[] = [];
+  try { seen = JSON.parse(localStorage.getItem(key) ?? "[]"); } catch {}
+  const isNew = !seen.includes(fishId);
+  if (isNew) {
+    seen.push(fishId);
+    try { localStorage.setItem(key, JSON.stringify(seen)); } catch {}
+  }
+  return { isNew, found: seen.filter((id) => FISH.some((f) => f.id === id)).length };
+}
 
 /** How interested a fish has to get before it starts nibbling. */
 const NIBBLE = 0.7;
@@ -122,6 +161,9 @@ export function KrillionGame({ me, canSave, bankHref }: {
   const [alert, setAlert] = useState(false);
   const [feel, setFeel] = useState("");
   const [biting, setBiting] = useState(false);
+  const [streak, setStreak] = useState(0);
+  const [chomp, setChomp] = useState<{ prey: Fish; hunter: Fish } | null>(null);
+  const meId = useRef(me.id);
   const canvas = useRef<HTMLCanvasElement>(null);
 
   const view = useRef<HTMLDivElement>(null);
@@ -153,6 +195,7 @@ export function KrillionGame({ me, canSave, bankHref }: {
     stamina: 1, power: 1, breakT: 0, pxPerRad: 10, leapT: 0,
     hint: "", alert: false, meters: -1,
     flying: false, sinkStart: 0, taps: [] as number[], tapped: false, dart: 0,
+    perfect: false, streak: 0, hunter: null as Swimmer | null, huntCheck: 0, eaten: null as Fish | null,
   });
   // The physical bits: water, line, spray, and springs for the rod and the boat.
   const fx = useRef<{ water: Surface; rope: Rope; parts: Particles; bend: Spring; bob: Spring; roll: Spring } | null>(null);
@@ -167,6 +210,8 @@ export function KrillionGame({ me, canSave, bankHref }: {
   };
   const say = (text: string, urgent = false) => {
     const s = g.current;
+    // While a hunter closes in, its warning stays up over everything else.
+    if (s.hunter && text && !text.startsWith("Something big")) return;
     if (s.hint !== text) { s.hint = text; setHint(text); }
     if (s.alert !== urgent) { s.alert = urgent; setAlert(urgent); }
   };
@@ -258,6 +303,9 @@ export function KrillionGame({ me, canSave, bankHref }: {
       f.vx = f.dir * 420;
       f.vy = 160;
       s.hooked = null;
+      if (s.hunter) { s.hunter.state = "flee"; s.hunter = null; }
+      s.streak = 0;
+      setStreak(0);
       setLost({ fish: f.fish, kg: f.kg });
       jolt();
       buzz([120, 60, 220]);
@@ -289,31 +337,102 @@ export function KrillionGame({ me, canSave, bankHref }: {
       ctx.setTransform(dpr, 0, 0, dpr, 0, -camera * dpr);
       ctx.clearRect(0, camera, s.W, s.H);
 
-      // The surface, if it's on screen: a lit edge over clear water that fades down.
-      if (SURFACE - camera > -60 && SURFACE - camera < s.H + 60) {
+      // The surface, if it's on screen.
+      if (SURFACE - camera > -60 && SURFACE - camera < s.H + 260) {
+        const t = P.water.t;
         const edge: [number, number][] = [];
-        for (let x = -6; x <= s.W + 6; x += 6) edge.push([x, SURFACE + P.water.height(x)]);
-        const band = ctx.createLinearGradient(0, SURFACE - 8, 0, SURFACE + 70);
-        band.addColorStop(0, "rgba(120, 214, 230, 0.78)");
-        band.addColorStop(0.25, "rgba(46, 150, 190, 0.5)");
+        for (let x = -4; x <= s.W + 4; x += 4) edge.push([x, SURFACE + P.water.height(x)]);
+        const under = (deep: number) => {
+          ctx.beginPath();
+          ctx.moveTo(edge[0][0], edge[0][1]);
+          for (const [x, y] of edge) ctx.lineTo(x, y);
+          ctx.lineTo(s.W + 4, SURFACE + deep);
+          ctx.lineTo(-4, SURFACE + deep);
+          ctx.closePath();
+        };
+
+        // The water body just under the surface: bright where light comes through, fading down.
+        const band = ctx.createLinearGradient(0, SURFACE - 8, 0, SURFACE + 110);
+        band.addColorStop(0, "rgba(110, 205, 225, 0.72)");
+        band.addColorStop(0.2, "rgba(40, 140, 185, 0.45)");
         band.addColorStop(1, "rgba(20, 90, 140, 0)");
-        ctx.beginPath();
-        ctx.moveTo(edge[0][0], edge[0][1]);
-        for (const [x, y] of edge) ctx.lineTo(x, y);
-        ctx.lineTo(s.W + 6, SURFACE + 70);
-        ctx.lineTo(-6, SURFACE + 70);
-        ctx.closePath();
+        under(110);
         ctx.fillStyle = band;
         ctx.fill();
+
+        // Light shafts that sway with the swell.
+        ctx.save();
+        ctx.globalCompositeOperation = "lighter";
+        for (let i = 0; i < 6; i++) {
+          const x = ((i * 0.19 + 0.07) % 1) * s.W + Math.sin(t * 0.4 + i * 1.7) * 18;
+          const wide = 14 + ((i * 37) % 22);
+          const lean = 70 + Math.sin(t * 0.3 + i) * 12;
+          const shaft = ctx.createLinearGradient(0, SURFACE, 0, SURFACE + 240);
+          const glow = 0.07 + 0.04 * Math.sin(t * 0.9 + i * 2.1);
+          shaft.addColorStop(0, `rgba(200, 245, 255, ${glow})`);
+          shaft.addColorStop(1, "rgba(200, 245, 255, 0)");
+          ctx.beginPath();
+          ctx.moveTo(x, SURFACE + P.water.height(x));
+          ctx.lineTo(x + wide, SURFACE + P.water.height(x + wide));
+          ctx.lineTo(x + wide * 2.2 - lean, SURFACE + 240);
+          ctx.lineTo(x - lean, SURFACE + 240);
+          ctx.closePath();
+          ctx.fillStyle = shaft;
+          ctx.fill();
+        }
+
+        // Caustics: the shifting net of light a wavy surface throws on the water below.
+        ctx.lineWidth = 1.2;
+        for (let row = 0; row < 5; row++) {
+          const y0 = SURFACE + 16 + row * 22;
+          ctx.strokeStyle = `rgba(210, 250, 255, ${0.16 * (1 - row / 5)})`;
+          ctx.beginPath();
+          for (let x = -4; x <= s.W + 4; x += 8) {
+            const y = y0 + Math.sin(x * 0.05 + t * 1.6 + row * 2.3) * 5 + Math.sin(x * 0.11 - t * 2.3 + row) * 3 + P.water.height(x) * 0.6;
+            if (x === -4) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+          }
+          ctx.stroke();
+        }
+        ctx.restore();
+
+        // Glints: the sun catching the faces of the waves that tilt toward it.
+        ctx.save();
+        ctx.globalCompositeOperation = "lighter";
+        for (let i = 1; i < edge.length - 1; i++) {
+          const [x, y] = edge[i];
+          const tilt = (edge[i + 1][1] - edge[i - 1][1]) / 8;
+          const shine = Math.max(0, -tilt - 0.05) * 3 * (0.6 + 0.4 * Math.sin(x * 0.7 + t * 6));
+          if (shine > 0.05) {
+            ctx.fillStyle = `rgba(255, 250, 225, ${Math.min(0.9, shine)})`;
+            ctx.fillRect(x - 2, y + 0.5, 4 + shine * 6, 1.4);
+          }
+        }
+        ctx.restore();
+
+        // Whitecaps where the water is churned up: fast-moving ripples or steep crests.
+        for (let i = 1; i < edge.length - 1; i++) {
+          const [x, y] = edge[i];
+          const crest = edge[i - 1][1] > y && edge[i + 1][1] > y;
+          const churn = Math.abs(P.water.v[Math.min(P.water.v.length - 1, Math.round(x / P.water.gap + 1))] ?? 0);
+          const foam = (crest ? 0.25 : 0) + Math.min(0.8, churn / 120);
+          if (foam > 0.2) {
+            ctx.fillStyle = `rgba(255, 255, 255, ${foam})`;
+            ctx.beginPath();
+            ctx.ellipse(x, y + 1, 3 + foam * 4, 1.2 + foam, 0, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        }
+
+        // The edge itself: a bright meniscus with a softer line just below it.
         ctx.beginPath();
         edge.forEach(([x, y], i) => (i ? ctx.lineTo(x, y) : ctx.moveTo(x, y)));
-        ctx.strokeStyle = "rgba(255, 255, 255, 0.9)";
-        ctx.lineWidth = 1.6;
+        ctx.strokeStyle = "rgba(255, 255, 255, 0.85)";
+        ctx.lineWidth = 1.4;
         ctx.stroke();
         ctx.beginPath();
-        edge.forEach(([x, y], i) => (i ? ctx.lineTo(x, y + 4) : ctx.moveTo(x, y + 4)));
-        ctx.strokeStyle = "rgba(210, 245, 255, 0.28)";
-        ctx.lineWidth = 1;
+        edge.forEach(([x, y], i) => (i ? ctx.lineTo(x, y + 3.5) : ctx.moveTo(x, y + 3.5)));
+        ctx.strokeStyle = "rgba(190, 240, 255, 0.3)";
+        ctx.lineWidth = 2;
         ctx.stroke();
       }
 
@@ -362,6 +481,8 @@ export function KrillionGame({ me, canSave, bankHref }: {
       // the water under its stern and its bow, a little behind, like a real hull.
       const P = physics();
       P.water.step(dt);
+      // Gusts of wind keep little ripples running across the water.
+      if (Math.random() < dt * 3) P.water.splash(rand(0, W), rand(-28, 28), rand(8, 26));
       const left = boatLeft(W);
       const stern = P.water.height(left + 30), bow = P.water.height(left + 175);
       s.bob = P.bob.step((stern + bow) / 2, dt);
@@ -502,12 +623,13 @@ export function KrillionGame({ me, canSave, bankHref }: {
       if (s.phase === "hooked") {
         const f = s.hooked!;
         const rank = RARITIES.indexOf(f.fish.rarity);
+        const style = STYLES[f.fish.fight ?? "steady"];
         s.fightT -= dt;
         if (s.fightT <= 0) {
-          s.fighting = !s.fighting && s.stamina > 0.12;
+          s.fighting = !s.fighting && s.stamina > 0.12 && Math.random() < style.chance;
           s.fightT = s.fighting
-            ? rand(0.9, 1.9) * (0.45 + s.stamina * 0.75) * (1 + rank * 0.1)
-            : rand(1.3, 2.6) * (1.5 - s.stamina * 0.5);
+            ? rand(0.9, 1.9) * (0.45 + s.stamina * 0.75) * (1 + rank * 0.1) * style.run
+            : rand(1.3, 2.6) * (1.5 - s.stamina * 0.5) * style.rest;
           s.fightAge = 0;
           if (s.fighting) { jolt(); buzz(70); }
         }
@@ -516,7 +638,7 @@ export function KrillionGame({ me, canSave, bankHref }: {
         const depth = L.y - SURFACE;
         if (s.fighting) {
           // A moment to react before the fish pulls hard.
-          const ramp = Math.min(1, s.fightAge / 0.45);
+          const ramp = Math.min(1, s.fightAge / style.ramp);
           s.stamina = Math.max(0, s.stamina - dt * 0.075 * (reeling ? 1.4 : 1));
           if (reeling) {
             s.tension += (0.22 + s.reelSpeed * 0.075) * s.power * ramp * dt;
@@ -524,7 +646,7 @@ export function KrillionGame({ me, canSave, bankHref }: {
           } else {
             // The drag lets line out, which keeps the tension in check.
             s.tension += (0.32 * s.power * ramp - s.tension) * dt * 1.6;
-            L.y += 60 * s.power * ramp * dt;
+            L.y += 60 * s.power * ramp * style.pull * dt;
           }
           if (s.tension > 0.82) {
             L.y += 35 * dt;
@@ -551,7 +673,32 @@ export function KrillionGame({ me, canSave, bankHref }: {
         if (tensionBar.current) tensionBar.current.style.transform = `scaleY(${s.tension})`;
         tensionBox.current?.classList.toggle("kr-breaking", s.tension > 0.92);
         if (energyBar.current) energyBar.current.style.transform = `scaleX(${s.stamina})`;
-        const lx = s.fighting ? W * 0.55 + Math.sin(s.t * 1.7) * W * 0.28 : W * 0.55;
+        const lx = s.fighting ? W * 0.55 + Math.sin(s.t * 1.7) * W * style.sway : W * 0.55;
+
+        // Now and then something bigger comes for the fish on your line.
+        if (!s.hunter && !s.eaten && L.y > SURFACE + 160) {
+          s.huntCheck -= dt;
+          if (s.huntCheck <= 0) {
+            s.huntCheck = rand(2.5, 4.5);
+            const big = Math.random() < 0.22 ? hunterFor(f.fish) : null;
+            if (big) {
+              const kg = rollWeight(big);
+              const w = Math.min(230, 92 * big.size * (0.82 + 0.45 * sizeOf(big, kg)));
+              const side = Math.random() < 0.5 ? -1 : 1;
+              const h: Swimmer = {
+                key: Date.now(), fish: big, kg, w,
+                x: side < 0 ? -w : W + w, y: L.y + rand(-120, 120), vx: 0, vy: 0,
+                dir: side < 0 ? 1 : -1, face: side < 0 ? 1 : -1, tilt: 0, interest: 1,
+                wx: 0, wy: 0, wander: 0, orbit: 0, state: "hunt", nibbles: 0, nibbleT: 0, swim: "",
+              };
+              s.hunter = h;
+              s.swimmers = [...s.swimmers.filter((o) => o.state !== "gone"), h];
+              setSwimmers(s.swimmers);
+              buzz([40, 40, 40]);
+            }
+          }
+        }
+        if (s.hunter) say("Something big is coming for it! Reel fast!", true);
         L.x += (lx - L.x) * dt * (s.fighting ? 2.5 : 1);
         L.angle = Math.atan2(-1, 0);
         bendTarget = 0.3 + s.tension * 0.7 + (s.fighting ? Math.sin(s.t * 22) * 0.06 : 0);
@@ -566,6 +713,7 @@ export function KrillionGame({ me, canSave, bankHref }: {
           P.water.splash(L.x, -320, 34);
           P.parts.spray(L.x, SURFACE, 1, -0.5);
           buzz([40, 30, 40, 30, 120]);
+          if (s.hunter) { s.hunter.state = "flee"; s.hunter = null; }
           say("");
           go("leap");
         }
@@ -609,6 +757,20 @@ export function KrillionGame({ me, canSave, bankHref }: {
           f.x = L.x - (s.fighting ? f.dir * f.w * 0.32 : 0);
           f.y = L.y + (s.fighting ? 6 : f.w * 0.38);
           speed = s.fighting ? 400 : 160 * (0.4 + s.stamina);
+        } else if (f.state === "hunt") {
+          // Closing in on the fish on your line, faster as it gets near.
+          const prey = s.hooked;
+          if (!prey || s.phase !== "hooked") { f.state = "flee"; continue; }
+          const dx = prey.x - f.x, dy = prey.y - f.y, d = Math.hypot(dx, dy) || 1;
+          const want = 170 + Math.max(0, 420 - d) * 0.6;
+          f.vx += ((dx / d) * want - f.vx) * Math.min(1, dt * 3);
+          f.vy += ((dy / d) * want - f.vy) * Math.min(1, dt * 3);
+          f.x += f.vx * dt;
+          f.y += f.vy * dt;
+          f.dir = f.vx > 0 ? 1 : -1;
+          f.tilt = clamp(Math.atan2(f.vy, Math.abs(f.vx) + 1), -0.6, 0.6);
+          speed = 400;
+          if (d < f.w * 0.3 + prey.w * 0.2) eat(f, prey);
         } else if (f.state === "bite") {
           // It has the lure, and swims off with it.
           f.vx += (f.dir * 90 - f.vx) * Math.min(1, dt * 3);
@@ -762,11 +924,42 @@ export function KrillionGame({ me, canSave, bankHref }: {
 
     const hook = (f: Swimmer) => {
       const s = g.current;
-      f.state = "hooked";
+      s.perfect = s.biteT > HOOK_WINDOW - 0.6;
+      s.eaten = null;
+      s.hunter = null;
+      s.huntCheck = rand(1.5, 3.5);
+      setChomp(null);
       s.biter = null;
       setBiting(false);
-      s.hooked = f;
       for (const o of s.swimmers) if (o !== f) { o.state = "flee"; o.dir = o.x < s.lure.x ? -1 : 1; }
+      fight(f);
+      jolt();
+      buzz([30, 40, 60]);
+      go("hooked");
+    };
+
+    // A bigger fish swallows the one on your line, and now you're fighting it.
+    const eat = (hunter: Swimmer, prey: Swimmer) => {
+      const s = g.current;
+      prey.state = "gone";
+      s.hunter = null;
+      s.eaten = prey.fish;
+      setChomp({ prey: prey.fish, hunter: hunter.fish });
+      fight(hunter);
+      s.tension = 0.6;
+      s.fighting = true;
+      s.fightT = rand(1.2, 2);
+      s.fightAge = 0;
+      for (let i = 0; i < 24; i++) physics().parts.add({ x: prey.x + rand(-20, 20), y: prey.y + rand(-20, 20), vx: rand(-80, 80), vy: rand(-120, -20), life: rand(0.6, 1.4), r: rand(1.5, 4), kind: "bubble" });
+      jolt();
+      buzz([150, 50, 150]);
+    };
+
+    // Starts the fight with whatever is on the line now.
+    const fight = (f: Swimmer) => {
+      const s = g.current;
+      f.state = "hooked";
+      s.hooked = f;
       const rank = RARITIES.indexOf(f.fish.rarity);
       s.power = (0.7 + rank * 0.2) * (0.75 + 0.6 * sizeOf(f.fish, f.kg));
       s.stamina = 1;
@@ -778,9 +971,6 @@ export function KrillionGame({ me, canSave, bankHref }: {
       const guess = f.kg * rand(0.75, 1.3);
       setFeel(s.power > 1.5 ? `It's huge. Feels like ${formatKg(Number(guess.toPrecision(2)))}!` : `Feels like about ${formatKg(Number(guess.toPrecision(2)))}`);
       setBanner(false);
-      jolt();
-      buzz([30, 40, 60]);
-      go("hooked");
     };
 
     const land = () => {
@@ -788,11 +978,18 @@ export function KrillionGame({ me, canSave, bankHref }: {
       const f = s.hooked!;
       s.hooked = null;
       const tier = s.tier;
-      setLanded({ fish: f.fish, tier, coins: coinsFor(f.fish, tier), oddsHere: oddsAt(tier).get(f.fish.id)!, kg: f.kg });
+      const run = s.streak;
+      const dex = discover(meId.current, f.fish.id);
+      setLanded({
+        fish: f.fish, tier, coins: payout(f.fish, tier, run, s.perfect), oddsHere: oddsAt(tier).get(f.fish.id)!, kg: f.kg,
+        streak: run, perfect: s.perfect, isNew: dex.isNew, found: dex.found, ate: s.eaten,
+      });
+      s.streak += 1;
+      setStreak(s.streak);
       go("caught");
       setSaved(null);
       if (canSave)
-        recordCatch(f.fish.id, tier, f.kg).then(setSaved, () => setSaved({ error: "That catch didn't save." }));
+        recordCatch(f.fish.id, tier, f.kg, run, s.perfect).then(setSaved, () => setSaved({ error: "That catch didn't save." }));
     };
 
     frame = requestAnimationFrame(step);
@@ -943,8 +1140,8 @@ export function KrillionGame({ me, canSave, bankHref }: {
     <div
       ref={view}
       data-noswipe
-      className="kr-view relative overflow-clip rounded-2xl"
-      style={{ height: "min(78svh, 680px)", minHeight: 480 }}
+      className="kr-view kr-wide relative overflow-clip sm:rounded-2xl"
+      style={{ height: "min(calc(100svh - 7.5rem), 960px)", minHeight: 500 }}
     >
       <div className="absolute inset-0">
         {/* The world: sky, boat, and the whole ocean below, moved by the camera. */}
@@ -983,6 +1180,14 @@ export function KrillionGame({ me, canSave, bankHref }: {
               <span className="text-white/75">{feel}</span>
             </span>
           )}
+          {phase === "hooked" && chomp && (
+            <span className="kr-chip kr-chomp w-48 text-xs font-semibold text-[#ffd25e]">
+              Chomp! A {chomp.hunter.name} ate your {chomp.prey.name}. Land it!
+            </span>
+          )}
+          {streak > 0 && (
+            <span className="kr-chip kr-streak w-fit text-xs font-semibold">Streak {streak} · coins ×{streakBonus(streak)}</span>
+          )}
         </div>
       )}
 
@@ -996,7 +1201,7 @@ export function KrillionGame({ me, canSave, bankHref }: {
             <input
               value={typed}
               onChange={(e) => { setTyped(e.target.value); setMiss(null); }}
-              placeholder={question ? `One of ${question.count.toLocaleString("en-US")} answers…` : ""}
+              placeholder="Your answer…"
               aria-label="Your answer"
               enterKeyHint="go"
               autoComplete="off"
@@ -1098,6 +1303,7 @@ export function KrillionGame({ me, canSave, bankHref }: {
       {phase === "caught" && landed && (
         <div className={`kr-result kr-result-${landed.fish.rarity} absolute inset-3 grid place-items-center overflow-y-auto p-4 text-center`}>
           <div className="relative z-10 grid justify-items-center">
+            {landed.isNew && <p className="kr-new mb-1 rounded-full bg-[#14d9c4]/20 px-3 py-0.5 text-sm font-semibold text-[#0d8f81]">New fish! {landed.found} of {FISH.length} found</p>}
             <p className="font-semibold tracking-widest uppercase" style={{ color: RARITY_COLOR[landed.fish.rarity] }}>{landed.fish.rarity}</p>
             <div className="kr-catch my-2">
               <FishArt fish={landed.fish} width={Math.min(260, 150 * Math.sqrt(landed.fish.size))} />
@@ -1108,9 +1314,16 @@ export function KrillionGame({ me, canSave, bankHref }: {
               {sizeOf(landed.fish, landed.kg) > 0.8 && <span className="ml-2 rounded-full bg-[#f0b400]/20 px-2 py-0.5 text-sm text-[#b87900]">Trophy size</span>}
             </p>
             <p className="mt-1 text-soft">{percent(landed.fish.odds)} chance, {oneIn(landed.fish.odds)} · {percent(landed.oddsHere)} at this depth</p>
+            {landed.ate && <p className="mt-1 text-sm text-soft">It ate the {landed.ate.name} you hooked first.</p>}
             <p className="kr-coins mt-3 font-display text-4xl font-bold">+{landed.coins} <span className="kr-coin" aria-hidden="true" /></p>
+            {(landed.perfect || landed.streak > 0) && (
+              <p className="mt-1 flex flex-wrap justify-center gap-2 text-sm font-semibold">
+                {landed.perfect && <span className="kr-perfect">Perfect hook ×1.25</span>}
+                {landed.streak > 0 && <span className="kr-streak">Streak ×{streakBonus(landed.streak)}</span>}
+              </p>
+            )}
             <p className="mt-1 min-h-5 text-sm text-soft" role="status">
-              {!canSave ? "Coins aren't saved yet: the database needs the Krillion update."
+              {!canSave ? "Coins aren't saved yet: the database needs the Jeopbllardy update."
                 : !saved ? "Saving…"
                 : saved.error ?? `You have ${saved.total?.toLocaleString("en-US")} coins.`}
             </p>
@@ -1124,7 +1337,7 @@ export function KrillionGame({ me, canSave, bankHref }: {
       {phase === "snapped" && lost && (
         <div className="kr-result absolute inset-x-3 top-1/4 grid justify-items-center p-5 text-center">
           <p className="font-display text-3xl">Snap!</p>
-          <p className="mt-1 text-soft">The line broke and it got away: <b style={{ color: RARITY_COLOR[lost.fish.rarity] }}>{lost.fish.name}</b>, {formatKg(lost.kg)}, {lost.fish.rarity}, {percent(lost.fish.odds)}. Next time, let go of the reel while it fights.</p>
+          <p className="mt-1 text-soft">The line broke and it got away: <b style={{ color: RARITY_COLOR[lost.fish.rarity] }}>{lost.fish.name}</b>, {formatKg(lost.kg)}, {lost.fish.rarity}, {percent(lost.fish.odds)}. Next time, let go of the reel while it fights. Your streak is over.</p>
           <div className="mt-4 flex flex-wrap justify-center gap-2">
             <button type="button" className="btn" onClick={next}>Next question</button>
             <button type="button" className="btn btn-quiet" onClick={reset}>Try this one again</button>

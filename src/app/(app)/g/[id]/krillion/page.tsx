@@ -8,7 +8,7 @@ import { getGroup, getKrillionBoard } from "@/lib/data";
 import { FISH, RARITY_COLOR, fishById, formatKg, oneIn, percent } from "@/lib/krillion";
 import { answerCount, questionCount } from "@/lib/krillion-bank";
 
-export const metadata: Metadata = { title: "Krillion" };
+export const metadata: Metadata = { title: "Jeopbllardy" };
 
 export default async function Krillion({ params }: PageProps<"/g/[id]/krillion">) {
   const { id } = await params;
@@ -19,9 +19,9 @@ export default async function Krillion({ params }: PageProps<"/g/[id]/krillion">
 
   return (
     <div className="rise">
-      <div className="mt-2 mb-4">
-        <h1>Krillion <span lang="ja" className="ml-1 text-lg font-medium text-soft">釣り</span></h1>
-        <p className="text-soft">Give a rare answer, cast deep, and reel in something legendary.</p>
+      <div className="mt-1 mb-2 sm:mt-2 sm:mb-4">
+        <h1>Jeopbllardy <span lang="ja" className="ml-1 text-lg font-medium text-soft">釣り</span></h1>
+        <p className="hidden text-soft sm:block">Give a rare answer, cast deep, and reel in something legendary.</p>
       </div>
 
       <KrillionGame me={{ id: me.id, name: me.display_name, color: me.color }} canSave={board !== null} bankHref={`/g/${id}/krillion/questions`} />
@@ -59,7 +59,7 @@ export default async function Krillion({ params }: PageProps<"/g/[id]/krillion">
           </ol>
         ) : (
           <p className="card px-4 py-3 text-soft">
-            You can play now, but coins and catches start saving once the database gets the Krillion update.
+            You can play now, but coins and catches start saving once the database gets the Jeopbllardy update.
           </p>
         )}
       </section>

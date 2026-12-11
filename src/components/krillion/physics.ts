@@ -25,6 +25,14 @@ export class Spring {
  * springs that pass ripples to their neighbours when something splashes.
  * Heights are in pixels, positive down, measured from the calm surface.
  */
+/** Wave number, height, speed (from deep-water dispersion), phase, and sharpness. */
+const WAVES: [number, number, number, number, number][] = [
+  [0.011, 3.6, 0, 0, 0.75],
+  [0.023, 1.7, 0, 1.3, 0.7],
+  [0.047, 0.8, 0, 0.4, 0.6],
+  [0.093, 0.35, 0, 2.2, 0.5],
+].map(([k, a, , ph, q]) => [k, a, Math.sqrt(9.8 * k * 8), ph, q / (k * a * 4)] as [number, number, number, number, number]);
+
 export class Surface {
   h: Float32Array;
   v: Float32Array;
@@ -39,13 +47,26 @@ export class Surface {
     const s = new Surface(width, this.gap);
     Object.assign(this, { width, h: s.h, v: s.v });
   }
-  /** The long, slow swell that is always running. */
+  /**
+   * The swell that is always running: a few trochoidal (Gerstner) waves, so
+   * crests come up sharp and troughs stay wide and flat like real sea, each
+   * travelling at the speed deep water gives its length.
+   */
   swell(x: number, t = this.t) {
-    return (
-      Math.sin(x * 0.012 - t * 1.25) * 3.2 +
-      Math.sin(x * 0.027 + t * 1.9 + 1.3) * 1.5 +
-      Math.sin(x * 0.061 - t * 3.1 + 0.4) * 0.6
-    );
+    // Where the water now at x started out: Gerstner waves move water in circles.
+    let x0 = x;
+    for (let it = 0; it < 3; it++) {
+      let dx = 0;
+      for (const [k, a, w, ph, q] of WAVES) dx += q * a * Math.sin(k * x0 - w * t + ph);
+      x0 = x + dx;
+    }
+    let h = 0;
+    for (const [k, a, w, ph] of WAVES) h -= a * Math.cos(k * x0 - w * t + ph);
+    return h;
+  }
+  /** How steep the surface is at x (rise over run), for light and foam. */
+  slope(x: number) {
+    return (this.height(x + 2) - this.height(x - 2)) / 4;
   }
   height(x: number) {
     const f = Math.max(0, Math.min(this.h.length - 1.001, x / this.gap + 1));

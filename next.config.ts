@@ -3,6 +3,8 @@ import type { NextConfig } from "next";
 const nextConfig: NextConfig = {
   serverExternalPackages: ["@electric-sql/pglite", "pg", "node-ical"],
   devIndicators: false,
+  // Lets a phone on the same Wi-Fi open the dev server by the PC's address.
+  allowedDevOrigins: ["192.168.*.*", "10.*.*.*"],
   turbopack: {
     rules: {
       "*.css": {

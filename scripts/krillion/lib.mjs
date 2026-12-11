@@ -1,6 +1,6 @@
 // Shared helpers for the Krillion data scripts.
 
-export const FILES = ["more", "places", "nature", "food", "things", "culture", "everyday"];
+export const FILES = ["more", "places", "nature", "food", "things", "culture", "everyday", "fun"];
 
 export async function loadCategories() {
   const all = [];

@@ -17,6 +17,22 @@ export const REPO = "https://github.com/jacobfishel/Friend-planner";
 
 export const versions: Version[] = [
   {
+    number: 10,
+    date: "2026-12-11",
+    title: "Jeopbllardy: 48 fish, sneak attacks and bigger seas",
+    changes: [
+      "The trivia fishing game is renamed Jeopbllardy, in its tab and on its page. Its rarest fish is still the Krillion.",
+      "48 things to catch, up from 15: crabs, jellyfish, octopuses, turtles, orcas, a narwhal, a kraken, plus old boots, bottles and treasure chests.",
+      "A new Secret rarity, rarer than mythic, with the Krillion, the Moon Whale and the Bllardfish.",
+      "Fish fight in their own ways: runners pull long, thrashers jerk hard and fast, divers drag down, and junk just hangs there.",
+      "While you reel, a bigger fish can swoop in and eat your catch. Then you're fighting the big one.",
+      "Catch streaks add up to double coins, a perfect hook adds a quarter more, and new fish show how many of the 48 you've found.",
+      "20 new fun questions with long answer lists, like excuses for being late or a superpower you'd want, and thousands more answers for the everyday ones.",
+      "More real water: sharp-crested rolling waves, sun glints, whitecaps, light shafts and shimmering light under the surface.",
+      "The game fills more of the screen, edge to edge on a phone and much wider on a computer. The answer box no longer says how many answers there are.",
+    ],
+  },
+  {
     number: 9,
     date: "2026-12-10",
     title: "Smooth swiping, and Krillion",

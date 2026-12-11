@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { FISH, coinsFor, findAnswer, oddsAt, rollFish, rollWeight, sharePercent, tierFor } from "../src/lib/krillion";
+import { FISH, RARITIES, coinsFor, payout, streakBonus, findAnswer, fishById, oddsAt, rollFish, rollWeight, sharePercent, tierFor } from "../src/lib/krillion";
 
 vi.mock("server-only", () => ({}));
 const bank = await import("../src/lib/krillion-bank");
@@ -57,6 +57,10 @@ describe("Krillion question bank", () => {
     expect(bank.checkAnswer("home.fridge", "batteries")?.tier).toBeGreaterThanOrEqual(3);
     expect(bank.checkAnswer("statecity.california", "irvine")?.answer).toBe("Irvine");
     expect(bank.checkAnswer("uscity", "Irvine")).not.toBeNull();
+    expect(bank.checkAnswer("home.fridge", "kombucha")).not.toBeNull();
+    expect(bank.checkAnswer("fun.late", "traffic")?.tier).toBe(0);
+    expect(bank.checkAnswer("fun.power", "invisibility")).not.toBeNull();
+    expect(bank.checkAnswer("fun.stinky", "skunk")).not.toBeNull();
     expect(bank.searchQuestions("start with", 0).total).toBe(0);
   });
 
@@ -85,11 +89,24 @@ describe("Krillion question bank", () => {
 });
 
 describe("Krillion fish", () => {
-  it("lists chances that add up to 100%, down to 0.1%", () => {
+  it("lists dozens of fish across every rarity, with chances that add up to 100%", () => {
+    expect(FISH.length).toBeGreaterThanOrEqual(45);
+    expect(new Set(FISH.map((f) => f.id)).size).toBe(FISH.length);
+    for (const r of RARITIES) expect(FISH.some((f) => f.rarity === r)).toBe(true);
     expect(FISH.reduce((a, f) => a + f.odds, 0)).toBeCloseTo(100);
-    expect(Math.min(...FISH.map((f) => f.odds))).toBe(0.1);
+    expect(Math.min(...FISH.map((f) => f.odds))).toBe(0.02);
     expect([...oddsAt(0).values()].reduce((a, b) => a + b, 0)).toBeCloseTo(100);
-    expect(oddsAt(0).get("krillion")).toBeCloseTo(0.1);
+    expect(oddsAt(0).get("krillion")).toBeCloseTo(0.05);
+    // The database only takes ids like these.
+    for (const f of FISH) expect(f.id).toMatch(/^[a-z-]{2,30}$/);
+  });
+
+  it("pays more for a streak and a perfect hook, within what the database allows", () => {
+    const sardine = FISH[0];
+    expect(streakBonus(0)).toBe(1);
+    expect(streakBonus(9)).toBe(2);
+    expect(payout(sardine, 0, 2, true)).toBe(Math.round(coinsFor(sardine, 0) * 1.5 * 1.25));
+    for (const f of FISH) expect(payout(f, 4, 9, true)).toBeLessThanOrEqual(5000);
   });
 
   it("makes rare fish likelier the deeper the cast", () => {
@@ -101,8 +118,8 @@ describe("Krillion fish", () => {
 
   it("rolls fish by their chances, and weights within each fish's range", () => {
     expect(rollFish(0, () => 0).id).toBe("sardine");
-    expect(rollFish(0, () => 0.99999).id).toBe("krillion");
-    expect(coinsFor(FISH.at(-1)!, 4)).toBe(2530);
+    expect(rollFish(0, () => 0.99999).id).toBe(FISH.at(-1)!.id);
+    expect(coinsFor(fishById("krillion")!, 4)).toBe(3530);
     for (const f of FISH) {
       expect(rollWeight(f, () => 0)).toBeGreaterThanOrEqual(f.kg[0]);
       expect(rollWeight(f, () => 0.9999)).toBeLessThanOrEqual(f.kg[1]);

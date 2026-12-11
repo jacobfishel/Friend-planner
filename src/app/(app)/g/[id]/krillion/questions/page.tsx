@@ -4,7 +4,7 @@ import { requireMe } from "@/lib/auth";
 import { ANSWER_TIERS, TIER_CUTS, sharePercent } from "@/lib/krillion";
 import { answerCount, getQuestion, questionCount, searchQuestions } from "@/lib/krillion-bank";
 
-export const metadata: Metadata = { title: "Krillion question bank" };
+export const metadata: Metadata = { title: "Jeopbllardy question bank" };
 
 const PER_PAGE = 25;
 const RANGES = ["the top 50% of answers", "the next 25%", "the next 13%", "the next 7%", "the last 5%"];

@@ -2,7 +2,13 @@
 // scores: each list runs from what most people say to what almost nobody says,
 // and the order sets the rarity.
 
-const plain = (id, groups) => ({ id, noun: id, plural: id, plain: true, groups });
+import EXTRA from "./extra.mjs";
+
+// Each list gets its extra (rarer) answers from extra.mjs on the end.
+const plain = (id, groups) => ({
+  id, noun: id, plural: id, plain: true,
+  groups: Object.fromEntries(Object.entries(groups).map(([tag, [text, list]]) => [tag, [text, EXTRA[tag] ? `${list}, ${EXTRA[tag]}` : list]])),
+});
 
 export default [
   plain("home", {

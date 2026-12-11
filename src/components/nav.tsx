@@ -30,7 +30,7 @@ export function Nav({ groups, remembered }: { groups: GroupSummary[]; remembered
     ? [
         { href: base, label: "When", jp: "いつ", icon: icons.when, on: path === base },
         { href: `${base}/plans`, label: "Plans", jp: "予定", icon: icons.plans, on: path.startsWith(`${base}/plans`) },
-        { href: `${base}/krillion`, label: "Krillion", jp: "釣り", icon: icons.fish, on: path.startsWith(`${base}/krillion`) },
+        { href: `${base}/krillion`, label: "Jeopbllardy", jp: "釣り", icon: icons.fish, on: path.startsWith(`${base}/krillion`) },
       ]
     : [];
 
@@ -113,7 +113,7 @@ let arriving: { from: 1 | -1; at: number } | null = null;
 const GLIDE = "transform 280ms cubic-bezier(.2,.8,.2,1)";
 
 /**
- * On a phone, swipe left for the next tab (When, Plans, Krillion) and right for the one before.
+ * On a phone, swipe left for the next tab (When, Plans, Jeopbllardy) and right for the one before.
  * The page tracks the finger one to one, then glides the rest of the way off
  * while the next tab, already loaded, glides in from the other edge.
  */

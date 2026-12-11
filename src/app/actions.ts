@@ -14,7 +14,7 @@ import { previewPeople } from "@/lib/preview-people";
 import { routeBySlug } from "@/lib/routes";
 import { encrypt } from "@/lib/secrets";
 import { syncGroup, syncOne } from "@/lib/sync";
-import { coinsFor, fishById, type AnswerTier } from "@/lib/krillion";
+import { fishById, payout, type AnswerTier } from "@/lib/krillion";
 import { checkAnswer, randomQuestion } from "@/lib/krillion-bank";
 import { lookupAnswer } from "@/lib/krillion-lookup";
 
@@ -365,7 +365,8 @@ export const removeItem = async (_: Result, f: FormData) =>
 // ---------------------------------------------------------------- krillion
 
 /** Saves a landed fish. The server works out the coins from the fish and the answer. */
-export async function recordCatch(fishId: string, answerTier: number, weight: number): Promise<{ error?: string; total?: number }> {
+export async function recordCatch(fishId: string, answerTier: number, weight: number, streak = 0, perfect = false): Promise<{ error?: string; total?: number }> {
+  const run = Math.min(4, Math.max(0, Math.floor(Number(streak) || 0)));
   const fish = fishById(String(fishId));
   const tier = Number(answerTier);
   const kg = Number(weight);
@@ -375,7 +376,7 @@ export async function recordCatch(fishId: string, answerTier: number, weight: nu
   try {
     const [row] = await asUser(me.id, (q) =>
       q<{ total: number }>("select app.record_catch($1, $2, $3, $4, $5) as total", [
-        fish.id, fish.odds, coinsFor(fish, tier as AnswerTier), tier, kg,
+        fish.id, fish.odds, payout(fish, tier as AnswerTier, run, perfect === true), tier, kg,
       ]),
     );
     refresh();
@@ -383,7 +384,7 @@ export async function recordCatch(fishId: string, answerTier: number, weight: nu
   } catch (error) {
     const code = (error as { code?: string }).code;
     if (code === "P0001") return { error: (error as Error).message };
-    if (code === "42883" || code === "42P01") return { error: "Coins can't be saved until the database gets the Krillion update." };
+    if (code === "42883" || code === "42P01") return { error: "Coins can't be saved until the database gets the Jeopbllardy update." };
     console.error(error);
     return { error: "That catch didn't save. Try again." };
   }

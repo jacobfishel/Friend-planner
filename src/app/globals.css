@@ -422,6 +422,13 @@
   50% { filter: hue-rotate(180deg) drop-shadow(0 0 26px #3cf0ff); }
   100% { filter: hue-rotate(360deg) drop-shadow(0 0 14px #ff4fa3); }
 }
+.kr-r-secret .kr-body { animation: kr-secret 2.4s linear infinite; }
+@keyframes kr-secret {
+  0% { filter: hue-rotate(0deg) saturate(1.4) drop-shadow(0 0 16px #14d9c4) drop-shadow(0 0 4px #fff); }
+  33% { filter: hue-rotate(120deg) saturate(1.4) drop-shadow(0 0 28px #ffd25e) drop-shadow(0 0 6px #fff); }
+  66% { filter: hue-rotate(240deg) saturate(1.4) drop-shadow(0 0 28px #ff6ad5) drop-shadow(0 0 6px #fff); }
+  100% { filter: hue-rotate(360deg) saturate(1.4) drop-shadow(0 0 16px #14d9c4) drop-shadow(0 0 4px #fff); }
+}
 .kr-shine {
   position: absolute; inset: 0; pointer-events: none; mix-blend-mode: screen;
   background: linear-gradient(110deg, transparent 35%, rgb(255 255 255 / .9) 50%, transparent 65%) 0 0 / 250% 100%;
@@ -467,7 +474,7 @@
 /* results */
 .kr-result { background: color-mix(in srgb, var(--panel) 96%, transparent); border-radius: 1.25rem; box-shadow: 0 20px 50px rgb(0 0 0 / .35); animation: kr-pop 500ms cubic-bezier(.2,1.4,.4,1) both; }
 @keyframes kr-pop { from { transform: scale(.7); opacity: 0; } }
-.kr-result-epic::before, .kr-result-legendary::before, .kr-result-mythic::before {
+.kr-result-epic::before, .kr-result-legendary::before, .kr-result-mythic::before, .kr-result-secret::before {
   content: ""; position: absolute; inset: 0; border-radius: inherit; overflow: hidden; pointer-events: none;
   background: repeating-conic-gradient(from 0deg at 50% 38%, rgb(255 255 255 / 0) 0 10deg, var(--ray) 10deg 20deg);
   animation: kr-spin 14s linear infinite; opacity: .5;
@@ -475,10 +482,22 @@
 .kr-result-epic { --ray: rgb(155 93 229 / .18); }
 .kr-result-legendary { --ray: rgb(240 165 0 / .22); }
 .kr-result-mythic { --ray: rgb(255 79 163 / .2); }
-.kr-result-legendary, .kr-result-mythic { overflow: hidden; }
+.kr-result-secret { --ray: rgb(20 217 196 / .25); }
+.kr-result-legendary, .kr-result-mythic, .kr-result-secret { overflow: hidden; }
 .kr-catch { animation: kr-catch 1.8s ease-in-out infinite; }
 @keyframes kr-catch { 50% { transform: translateY(-8px) rotate(-3deg); } }
 .kr-coins { color: #d99a00; animation: kr-pop 600ms 300ms cubic-bezier(.2,1.6,.4,1) both; }
 .kr-coin { display: inline-block; width: .8em; height: .8em; border-radius: 50%; vertical-align: -0.05em; background: radial-gradient(circle at 35% 30%, #fff3b0, #f0b400 55%, #b87900); box-shadow: inset 0 0 0 2px #d99a00; }
 .kr-guide-legendary, .kr-guide-mythic { background-image: radial-gradient(circle at 50% 30%, rgb(255 210 94 / .18), transparent 70%); }
 .kr-guide-mythic { background-image: radial-gradient(circle at 50% 30%, rgb(255 79 163 / .2), transparent 70%); }
+.kr-guide-secret { background-image: radial-gradient(circle at 50% 30%, rgb(20 217 196 / .22), transparent 70%); }
+.kr-streak { color: #ffb35e; }
+.kr-perfect { animation: kr-pop 500ms cubic-bezier(.2,1.6,.4,1) both; color: #ffd25e; text-shadow: 0 0 10px rgb(255 210 94 / .7); }
+.kr-new { animation: kr-pop 500ms 200ms cubic-bezier(.2,1.6,.4,1) both; }
+.kr-chomp { animation: kr-chomp .7s ease-out both; }
+@keyframes kr-chomp { 0% { transform: scale(.6); opacity: 0; } 30% { transform: scale(1.15); opacity: 1; } 100% { transform: scale(1); opacity: 1; } }
+/* The game reaches past the page column: edge to edge on a phone, nearly the whole window on a computer. */
+.kr-wide { width: 100vw; margin-left: calc(50% - 50vw); }
+@media (min-width: 640px) {
+  .kr-wide { width: min(calc(100vw - 3rem), 1500px); margin-left: calc(50% - min(calc(50vw - 1.5rem), 750px)); }
+}
